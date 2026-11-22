@@ -1,21 +1,23 @@
 "use client";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BiSolidChat } from "react-icons/bi";
+import { BiLogInCircle, BiSolidChat } from "react-icons/bi";
 import { FaUser } from "react-icons/fa";
-import { TbLogout2, TbSettingsFilled } from "react-icons/tb";
+import { TbLogin2, TbLogout2, TbSettingsFilled } from "react-icons/tb";
 
 const TABS = {
   chats: "/all_chats",
   setting: "/settings",
   logout: "Logout",
+  login: "/login",
 };
 const Sidenav = () => {
   const pathname = usePathname();
+  const { data: sessionData }: { data: any; status: any } = useSession();
 
   return (
-    <nav className=" h-full fixed flex flex-col justify-between border-r-[1px] border-[#cccccc9e] px-4 py-6">
+    <nav className=" h-full fixed flex flex-col justify-between px-4 py-6 shadow">
       <header className="space-y-5">
         <FaUser size={"20px"} color="#73787b" className="mb-12" />
         <Link href={TABS.chats}>
@@ -33,11 +35,20 @@ const Sidenav = () => {
             color={pathname === TABS.setting ? "#006dff" : "#73787b"}
           />
         </Link>
-        <TbLogout2
-          size={"20px"}
-          color={pathname === TABS.logout ? "#006dff" : "#73787b"}
-          onClick={() => signOut()}
-        />
+        {!sessionData?.backendAccessToken ? (
+          <Link href={TABS.login} className="inline-block">
+            <TbLogin2
+              size={20}
+              color={pathname === TABS.login ? "#006dff" : "#73787b"}
+            />
+          </Link>
+        ) : (
+          <TbLogout2
+            size={20}
+            color={pathname === TABS.logout ? "#006dff" : "#73787b"}
+            onClick={() => signOut()}
+          />
+        )}
       </footer>
     </nav>
   );

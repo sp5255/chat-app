@@ -5,6 +5,8 @@ import Message from "@/app/all_chats/components/Message";
 import MessageInput from "@/app/all_chats/components/MessageInput";
 import { useMessages } from "@/hooks/useMessages";
 import { getUser } from "@/lib/features/auth/authSlice";
+import { Avatar } from "@mui/material";
+import { stringAvatar } from "@/lib/avatarString";
 
 const MessagesSection = () => {
   const user = useSelector(getUser);
@@ -28,7 +30,8 @@ const MessagesSection = () => {
     <>
       <div className="flex flex-col h-[inherit] gap-2 pb-1 bg-[#f9fbfc]">
         {currentChat?._id && (
-          <div className="px-4 py-2 shadow-md">
+          <div className="p-4 shadow-md flex items-center gap-2">
+            <Avatar {...stringAvatar(currentChat?.name?.toUpperCase())} />
             <p>{currentChat?.name?.toUpperCase()} </p>
           </div>
         )}
@@ -49,7 +52,8 @@ const MessagesSection = () => {
                 key={message?._id}
                 content={message.message}
                 senderId={message.senderId}
-                userId={user?._id}
+                currentUser={user}
+                participantUser={currentChat?.name}
               />
             ))}
             {receivedMessages.map((message, index) => (
@@ -57,7 +61,8 @@ const MessagesSection = () => {
                 key={message?._id || index}
                 content={message.content}
                 senderId={message.senderId}
-                userId={user?._id}
+                currentUser={user}
+                participantUser={currentChat?.name}
               />
             ))}
           </ul>

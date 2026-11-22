@@ -4,50 +4,17 @@ import { useState } from "react";
 import { LuMessageSquarePlus } from "react-icons/lu";
 
 import { useChat } from "@/hooks/useChat";
-
-function stringToColor(string) {
-  let hash = 0;
-  let i;
-
-  /* eslint-disable no-bitwise */
-  for (i = 0; i < string.length; i += 1) {
-    hash = string.charCodeAt(i) + ((hash << 5) - hash);
-  }
-
-  let color = "#";
-
-  for (i = 0; i < 3; i += 1) {
-    const value = (hash >> (i * 8)) & 0xff;
-    color += `00${value.toString(16)}`.slice(-2);
-  }
-  /* eslint-enable no-bitwise */
-
-  return color;
-}
-
-function stringAvatar(name) {
-  return {
-    sx: {
-      bgcolor: stringToColor(name),
-    },
-    children: `${name.split(" ")[0]?.[0]}`,
-  };
-}
+import { stringAvatar } from "@/lib/avatarString";
 
 const Chat = ({ chatData }) => {
   const { name, lastMessage, lastMessageTimeStamp, id, lastMessageStatus } =
     chatData;
-  const { handleChatClick, currentChat } = useChat();
+  const { handleChatClick } = useChat();
 
   return (
-    <Paper
-      className="flex gap-2 p-4 w-full items-center hover:bg-secondary-grey hover:cursor-pointer hover:transition-colors "
-      elevation={3}
+    <div
+      className="flex gap-2 p-4 w-full items-center hover:bg-secondary-grey hover:cursor-pointer hover:transition-colors shadow rounded-sm"
       onClick={() => handleChatClick(chatData)}
-      sx={{
-        background: currentChat?.id === id ? "#cccccc63" : "",
-        borderRadius: 4,
-      }}
     >
       <Avatar {...stringAvatar(name?.toUpperCase())} />
       <div className="flex-1">
@@ -67,7 +34,7 @@ const Chat = ({ chatData }) => {
           {/* <p className="message-status">{lastMessageStatus}</p> */}
         </div>
       </div>
-    </Paper>
+    </div>
   );
 };
 
