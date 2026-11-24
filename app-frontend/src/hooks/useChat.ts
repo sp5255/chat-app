@@ -11,8 +11,10 @@ export const useChat = () => {
     (chatData: any) => {
       // TODO: Show toast message here
       if (!socket) return {};
+      if (chatData?._id === currentChat?._id) return; // return if clicking same chat/conversation again & again
+
       setCurrentChat((prevChat: any) => {
-        if (prevChat?._id !== chatData?._id)
+        if (prevChat?._id && prevChat?._id !== chatData?._id)
           socket.send(
             JSON.stringify({
               type: SOCKET_EVENTS.CHAT_ROOM_LEFT,
@@ -29,7 +31,7 @@ export const useChat = () => {
         return chatData;
       });
     },
-    [setCurrentChat, socket],
+    [currentChat?._id, setCurrentChat, socket],
   );
 
   return { handleChatClick, currentChat };

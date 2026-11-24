@@ -35,10 +35,6 @@ export const useMessages = () => {
     console.log("roomMessage:receive ...", data);
     if (!data) return;
     setReceivedMessages((prev) => [...prev, data]);
-    messagesContainerRef.current?.scrollTo({
-      top: messagesContainerRef.current.scrollHeight,
-      behavior: "smooth",
-    });
   }, []);
 
   const authErrorHandler = useCallback((msg: any) => {
@@ -58,6 +54,15 @@ export const useMessages = () => {
       }
     })();
   }, [currentChat?._id, sessionData?.backendAccessToken]);
+
+  // auto scroll to newer messages, when opening the chat or when having chat
+  useEffect(() => {
+    if (messages.length > 0 || receivedMessages.length > 0)
+      messagesContainerRef.current?.scrollTo({
+        top: messagesContainerRef.current.scrollHeight * 60,
+        behavior: "smooth",
+      });
+  }, [messages.length, receivedMessages.length]);
 
   useEffect(() => {
     setMessageReceivedHandler(receiveMessageEventHandler);
