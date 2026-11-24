@@ -46,7 +46,7 @@ const MessagesSection = () => {
             </div>
           )}
 
-          <ul className="flex flex-col gap-1 ">
+          <ul className="flex flex-col gap-3 ">
             {messages?.map((message, idx) => (
               <Message
                 key={message?._id}
@@ -58,7 +58,7 @@ const MessagesSection = () => {
             ))}
             {receivedMessages.map((message, index) => (
               <Message
-                key={message?._id || index}
+                key={message?._id || index * Math.random()}
                 content={message.content}
                 senderId={message.senderId}
                 currentUser={user}
