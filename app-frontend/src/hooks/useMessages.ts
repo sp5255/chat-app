@@ -17,7 +17,8 @@ const getChatMessages = async (conversationId: string) => {
 export const useMessages = () => {
   const { data: sessionData }: { data: any } = useSession();
 
-  const { socket } = useContext<any>(SocketContext);
+  const { setMessageReceivedHandler, setSendMessageHandler } =
+    useContext<any>(SocketContext);
   const { currentChat } = useContext<any>(ChatContext);
 
   const [messages, setMessages] = useState<any[]>([]);
@@ -25,13 +26,14 @@ export const useMessages = () => {
 
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  const messageSentEventHandler = useCallback((message: any) => {
+  const SendMessageEventHandler = useCallback((message: any) => {
     console.log("received msg : ", message);
     setReceivedMessages((prev) => [...prev, message]);
   }, []);
 
   const receiveMessageEventHandler = useCallback((data: any) => {
     console.log("roomMessage:receive ...", data);
+    if (!data) return;
     setReceivedMessages((prev) => [...prev, data]);
     messagesContainerRef.current?.scrollTo({
       top: messagesContainerRef.current.scrollHeight,
@@ -58,24 +60,13 @@ export const useMessages = () => {
   }, [currentChat?._id, sessionData?.backendAccessToken]);
 
   useEffect(() => {
-    if (!sessionData?.backendAccessToken || !socket) return () => {};
-
-    console.log("is connected : ", socket.active, socket.connected);
-
-    socket.on(SOCKET_EVENTS.MESSAGE_SENT, messageSentEventHandler);
-    socket.on(SOCKET_EVENTS.MESSAGE_RECEIVED, receiveMessageEventHandler);
-    socket.on("error:auth", authErrorHandler);
-
-    return () => {
-      console.log("unmounting messages...");
-      disconnectSocket(socket);
-    };
+    setMessageReceivedHandler(receiveMessageEventHandler);
+    setSendMessageHandler(SendMessageEventHandler);
   }, [
-    authErrorHandler,
-    messageSentEventHandler,
+    SendMessageEventHandler,
     receiveMessageEventHandler,
-    sessionData,
-    socket,
+    setMessageReceivedHandler,
+    setSendMessageHandler,
   ]);
 
   return {

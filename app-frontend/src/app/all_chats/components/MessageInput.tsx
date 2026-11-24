@@ -7,7 +7,7 @@ import { BsSendFill } from "react-icons/bs";
 
 const MessageInput = ({ user }: { user: { _id: string } }) => {
   const { currentChat } = useContext<any>(ChatContext);
-  const { socket } = useContext<any>(SocketContext);
+  const { socket, sendMessageHandler } = useContext<any>(SocketContext);
 
   const handleSendMessage = useCallback(
     (_, actionPayload: FormData) => {
@@ -15,13 +15,23 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
       const formData = actionPayload;
       const message: string = formData.get("message") as string;
       if (message?.length <= 0) return;
-      socket.emit(SOCKET_EVENTS.MESSAGE_SENT, {
+      socket.send(
+        JSON.stringify({
+          type: SOCKET_EVENTS.MESSAGE_SEND,
+          payload: {
+            content: message,
+            chatId: currentChat?._id,
+            senderId: user?._id,
+          },
+        }),
+      );
+      sendMessageHandler({
         content: message,
         chatId: currentChat?._id,
         senderId: user?._id,
       });
     },
-    [currentChat?._id, socket, user?._id],
+    [currentChat?._id, sendMessageHandler, socket, user?._id],
   );
 
   const [state, formAction, isPending] = useActionState(

@@ -1,41 +1,89 @@
 "use client";
 
+import { SOCKET_EVENTS } from "@/app/all_chats/constants";
 import { useSession } from "next-auth/react";
 
-import { createContext, ReactNode, useEffect, useRef, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import { createContext, useEffect, useRef, useState } from "react";
 
-const initSocket = (token: string) => {
+const initSocket = (token: string): WebSocket | null => {
   console.log("token in socket init :", token);
-  if (!token) return;
+  if (!token) return null;
 
-  const socket = io(process.env.NEXT_PUBLIC_NODE_URL, {
-    auth: {
-      token,
-    },
-  });
-  socket.on("connect", () => {
-    console.log("socket connected: ", socket.id); // ojIckSD2jqNzOqIrAGzL
-  });
+  const socket = new WebSocket(
+    `${process.env.NEXT_PUBLIC_NODE_URL}?token=${encodeURIComponent(token)}` as string,
+  );
   return socket;
 };
 
 export const SocketContext = createContext({
-  socket: undefined as Socket | undefined,
+  socket: null as WebSocket | null,
+  setMessageReceivedHandler: (() => {}) as Function,
+  setSendMessageHandler: (() => {}) as Function,
+  sendMessageHandler: (() => {}) as Function,
 });
 
 export const SocketProvider = ({ children }: { children: any }) => {
   const { data: sessionData }: { data: any; status: any } = useSession();
+  const [socket, setSocket] = useState<WebSocket | null>(null);
+  const messageRecievedHandlerRef = useRef<Function>(() => {});
+  const sendMessageHandlerRef = useRef<Function>(() => {});
 
-  const socketRef = useRef<Socket | null>(undefined);
+  // create a socket and store in the state
+  useEffect(() => {
+    if (!socket) {
+      const socketInstance = initSocket(sessionData?.backendAccessToken);
+      setSocket(socketInstance);
+    }
+  }, [sessionData?.backendAccessToken, socket]);
 
-  if (!socketRef?.current) {
-    socketRef.current = initSocket(sessionData?.backendAccessToken);
-  }
+  // add open, close event listeners to web socket
+  useEffect(() => {
+    if (!socket) return;
+    socket.addEventListener("open", () => {
+      console.log("SOCKET_CONNECTED..");
+    });
 
-  console.log("session data in provider : ", sessionData);
+    socket.addEventListener("close", () => {
+      console.log("SOCKET_DISCONNECTED..");
+    });
+
+    return () => socket.close(); // close socket connection on unmount
+  }, [socket]);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // recieve socket messages ( from server )
+    socket.addEventListener("message", (event) => {
+      console.log("Message from server ", event.data);
+      const { type, payload } = JSON.parse(event.data);
+
+      switch (type) {
+        case SOCKET_EVENTS.CHAT_ROOM_JOINED:
+          break;
+        case SOCKET_EVENTS.MESSAGE_RECEIVED:
+          messageRecievedHandlerRef.current?.(payload);
+          break;
+        case SOCKET_EVENTS.MESSAGE_SEND:
+          break;
+        default:
+          console.log("UNKNOWN_EVENT_TYPE", { type, payload });
+      }
+    });
+  }, [socket]);
+
+
   return (
-    <SocketContext.Provider value={{ socket: socketRef.current }}>
+    <SocketContext.Provider
+      value={{
+        socket,
+        setMessageReceivedHandler: (handler: Function) =>
+          (messageRecievedHandlerRef.current = handler),
+        setSendMessageHandler: (handler: Function) =>
+          (sendMessageHandlerRef.current = handler),
+        sendMessageHandler: sendMessageHandlerRef.current,
+      }}
+    >
       {children}
     </SocketContext.Provider>
   );

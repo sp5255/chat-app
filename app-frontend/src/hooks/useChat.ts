@@ -9,33 +9,28 @@ export const useChat = () => {
 
   const handleChatClick = useCallback(
     (chatData: any) => {
-      console.log("handle chat click : ", socket);
       // TODO: Show toast message here
       if (!socket) return {};
       setCurrentChat((prevChat: any) => {
-        if (prevChat?._id) socket.emit(SOCKET_EVENTS.CHAT_ROOM_LEFT, prevChat);
+        if (prevChat?._id !== chatData?._id)
+          socket.send(
+            JSON.stringify({
+              type: SOCKET_EVENTS.CHAT_ROOM_LEFT,
+              payload: prevChat,
+            }),
+          );
 
-        socket.emit(SOCKET_EVENTS.CHAT_ROOM_JOINED, chatData);
+        socket.send(
+          JSON.stringify({
+            type: SOCKET_EVENTS.CHAT_ROOM_OPEN,
+            payload: chatData,
+          }),
+        );
         return chatData;
       });
     },
     [setCurrentChat, socket],
   );
-
-  useEffect(() => {
-    if (!socket) return;
-    socket.on(SOCKET_EVENTS.CHAT_ROOM_JOINED, (data: any) => {
-      console.log("chat joined : ", data);
-    });
-    socket.on(SOCKET_EVENTS.CHAT_ROOM_LEFT, (data: any) => {
-      console.log("chat left...", data);
-    });
-
-    return () => {
-      socket.off(SOCKET_EVENTS.CHAT_ROOM_JOINED);
-      socket.off(SOCKET_EVENTS.CHAT_ROOM_LEFT);
-    };
-  }, [socket]);
 
   return { handleChatClick, currentChat };
 };
