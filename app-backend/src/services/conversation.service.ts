@@ -44,3 +44,11 @@ export const createConversation = async ({
 
   await conversation.save();
 };
+
+export const getConversationById = async ({
+  conversationId,
+}: {
+  conversationId: string;
+}) => {
+  return Conversation.findById(conversationId);
+};

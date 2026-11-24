@@ -28,7 +28,7 @@ export const verifyToken: RequestHandler = async (req, res, next) => {
   }
 };
 
-export const verifyJwtToken = (token: string) => {
+export const decodeJwtToken = (token: string) => {
 
   try {
     const decoded: any = jwt.verify(token, SECRET_KEY);
