@@ -1,6 +1,7 @@
 import { SOCKET_EVENTS } from "@/constants/socketEvents";
 import { decodeJwtToken } from "@/middleware/auth.middleware";
 import { getConversationById } from "@/services/conversation.service";
+import { createMessage } from "@/services/message.service";
 import { log } from "console";
 import type { IncomingMessage } from "http";
 import type Stream from "stream";
@@ -54,11 +55,14 @@ const socketMessageHandler = async ({
     case SOCKET_EVENTS.CHAT_ROOM_OPEN:
       // add chat/conversataion specific users/participants info to the ws client
       // it helps in getting actual pariticipant in that room
-      currentClientSocket.activeChatId = payload._id;
       const conversation = await getConversationById({
         conversationId: payload._id,
       });
-      currentClientSocket.participants = conversation?.participants;
+
+      if (conversation) {
+        currentClientSocket.activeChatId = payload._id;
+        currentClientSocket.participants = conversation?.participants;
+      }
 
       currentClientSocket.send(
         JSON.stringify({
@@ -98,6 +102,14 @@ const socketMessageHandler = async ({
           );
         }
       });
+
+      // saving messages to database, if message sent by a valid user in it's related chat
+      if (currentClientSocket.participants?.includes(currentUser.id))
+        createMessage({
+          conversationId: currentClientSocket.activeChatId,
+          message: payload.content,
+          senderId: payload.senderId,
+        });
 
       break;
 
