@@ -8,6 +8,7 @@ import {
 } from "../services/conversation.service.js";
 import { getUserById } from "../services/user.service.js";
 import { handleSuccessResponse } from "../utils/handleResponse.js";
+import { USER_SOCKET_CONNECTION_STATUS } from "@/constants/socketEvents.js";
 
 const getConversationName = async ({ participants, user }: any) => {
   const SAMPLE_CHAT = "SAMPLE_CHAT";
@@ -27,24 +28,39 @@ export const getAllConversationsByUser: RequestHandler = async (
   req: any,
   res,
 ) => {
-  const allConversation = await getConversationByUser({
-    participants: [req.user._id],
-  });
+  try {
+    const allConversation = await getConversationByUser({
+      participants: [req.user._id],
+    });
 
-  const conversationsWithName = await Promise.all(
-    allConversation.map(async (conversation: any) => {
-      const conversationName = await getConversationName({
-        participants: conversation.participants,
-        user: req.user,
-      });
-      return {
-        ...conversation.toJSON(),
-        name: conversationName,
-      };
-    }),
-  );
+    const conversationsWithName = await Promise.all(
+      allConversation.map(async (conversation: any) => {
+        const conversationName = await getConversationName({
+          participants: conversation.participants,
+          user: req.user,
+        });
 
-  res.json(conversationsWithName).status(200);
+        const participantUser = conversation.participants.find(
+          (userId: string) => userId.toString() !== req.user._id.toString(),
+        );
+        const participantUserStatus = req.activeSocketUsers.has(
+          participantUser.toString(),
+        )
+          ? USER_SOCKET_CONNECTION_STATUS.ONLINE
+          : USER_SOCKET_CONNECTION_STATUS.OFFLINE;
+
+        return {
+          ...conversation.toJSON(),
+          name: conversationName,
+          userStatus: participantUserStatus,
+        };
+      }),
+    );
+
+    res.json(conversationsWithName).status(200);
+  } catch (e) {
+    res.json({}).status(500);
+  }
 };
 
 export const createConversation: RequestHandler = async (req: any, res) => {

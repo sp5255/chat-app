@@ -1,11 +1,16 @@
-import { SOCKET_EVENTS } from "@/constants/socketEvents";
-import { decodeJwtToken } from "@/middleware/auth.middleware";
-import { getConversationById } from "@/services/conversation.service";
-import { createMessage } from "@/services/message.service";
 import { log } from "console";
 import type { IncomingMessage } from "http";
+import { Types } from "mongoose";
 import type Stream from "stream";
 import type { Server } from "ws";
+
+import { SOCKET_EVENTS } from "@/constants/socketEvents";
+import { decodeJwtToken } from "@/middleware/auth.middleware";
+import {
+  getConversationById,
+  getConversationByUser,
+} from "@/services/conversation.service";
+import { createMessage } from "@/services/message.service";
 
 export const serverUpgradeListener = (
   webSocketServer: Server,
@@ -36,6 +41,14 @@ export const serverUpgradeListener = (
   }
 };
 
+interface ConversationInterface {
+  participants: Types.ObjectId[];
+  createAt: NativeDate;
+  isDeleted: boolean;
+  name?: string | null;
+  lastMessage?: Types.ObjectId | null;
+  _id: Types.ObjectId;
+}
 const socketMessageHandler = async ({
   type,
   payload,
@@ -49,7 +62,16 @@ const socketMessageHandler = async ({
   currentUser: any;
   currentClientSocket: any;
 }) => {
-  console.log("received: ", { type });
+  const getChatUserStatus = (conversation: any) => {
+    return conversation?.participants.find(
+      (user: string) =>
+        user.toString() !== currentUser.id && activeUsers.has(user.toString()),
+    )
+      ? 1
+      : 0;
+  };
+
+  console.log({ type });
 
   switch (type) {
     case SOCKET_EVENTS.CHAT_ROOM_OPEN:
@@ -67,7 +89,11 @@ const socketMessageHandler = async ({
       currentClientSocket.send(
         JSON.stringify({
           type: SOCKET_EVENTS.CHAT_ROOM_JOINED,
-          payload: { conversationId: payload._id, status: "OK" },
+          payload: {
+            conversationId: payload._id,
+            status: "OK",
+            userStatus: getChatUserStatus(conversation),
+          },
         }),
       );
 
@@ -114,9 +140,32 @@ const socketMessageHandler = async ({
       break;
 
     case SOCKET_EVENTS.MESSAGE_RECEIVED:
-      log("message:received");
       break;
+    case SOCKET_EVENTS.USER_ACTIVE:
+      // get all conversation for the current/logged in user
+      const allConversations = await getConversationByUser({
+        participants: [currentClientSocket.user.id],
+      });
 
+      // notify the participants to the chats the logged in user have
+      allConversations.forEach((conversation) => {
+        conversation.participants.forEach((participantId) => {
+          const userId = participantId.toString();
+          if (userId !== currentUser.id && activeUsers.has(userId)) {
+            activeUsers.get(userId)?.send(
+              JSON.stringify({
+                type: SOCKET_EVENTS.USER_ACTIVE,
+                payload: {
+                  userId: currentUser.id,
+                  userStatus: payload.userStatus,
+                  conversationId: conversation._id,
+                },
+              }),
+            );
+          }
+        });
+      });
+      break;
     default:
       log("unknown event type: ", type);
   }
@@ -132,6 +181,14 @@ export const webSocketConnectionHandler = (
     // delete user from active user tracking when socket closed
     console.log("SOCKET_DISCONNECTED...", code, reason);
     activeUsers.delete(ws.user.id);
+    // emit event for offline status
+    ws.emit(
+      "message",
+      JSON.stringify({
+        type: SOCKET_EVENTS.USER_ACTIVE,
+        payload: { userStatus: 0 },
+      }),
+    );
   });
 
   // get user from current websocket client and add it to the active user map
@@ -152,4 +209,14 @@ export const webSocketConnectionHandler = (
       currentClientSocket: ws,
     });
   });
+  // emit event for user ( loggedin ) for online status
+  if (ws.user?.id && activeUsers.has(ws.user?.id)) {
+    ws.emit(
+      "message",
+      JSON.stringify({
+        type: SOCKET_EVENTS.USER_ACTIVE,
+        payload: { userStatus: 1 },
+      }),
+    );
+  }
 };

@@ -49,7 +49,20 @@ appHttpServer.on("upgrade", (req, socket, head) => {
   serverUpgradeListener(wss, req, socket, head);
 });
 
-app.use("/conversation", conversationRoute);
+// attach activeSocketUsers to req, to access it in the converastion controller.
+app.use(
+  "/conversation",
+  (req: any, res, next) => {
+    try {
+      req.activeSocketUsers = activeSocketUsers;
+      next();
+    } catch (e) {
+      res.json({}).status(500);
+    }
+  },
+  conversationRoute,
+);
+
 app.use("/messages", messagesRoute);
 
 // TODO: identify users connected to the room and send messages to the specific user only.
