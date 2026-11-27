@@ -1,5 +1,5 @@
 "use client";
-import { Avatar, Fab, Modal, Paper, Typography } from "@mui/material";
+import { Avatar, Badge, Fab, Modal, Paper, Typography } from "@mui/material";
 import { useState } from "react";
 import { LuMessageSquarePlus } from "react-icons/lu";
 
@@ -7,16 +7,26 @@ import { useChat } from "@/hooks/useChat";
 import { stringAvatar } from "@/lib/avatarString";
 
 const Chat = ({ chatData }) => {
-  const { name, lastMessage, lastMessageTimeStamp, id, lastMessageStatus } =
-    chatData;
-  const { handleChatClick } = useChat();
+  const { name, lastMessage, lastMessageTimeStamp } = { ...chatData };
+  
+  const { handleChatClick, currentChatUserStatus } = useChat(chatData);
 
   return (
     <div
       className="flex gap-2 p-4 w-full items-center hover:bg-secondary-grey hover:cursor-pointer hover:transition-colors shadow rounded-sm"
       onClick={() => handleChatClick(chatData)}
     >
-      <Avatar {...stringAvatar(name?.toUpperCase())} />
+      <Badge
+        color="primary"
+        variant="dot"
+        overlap="circular"
+        anchorOrigin={{
+          vertical: "bottom",
+        }}
+        invisible={currentChatUserStatus !== "Online"}
+      >
+        <Avatar {...stringAvatar(name?.toUpperCase())} />
+      </Badge>
       <div className="flex-1">
         <div className="flex justify-between gap-1">
           <Typography variant="subtitle2" className="uppercase">

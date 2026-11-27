@@ -1,11 +1,28 @@
-import { SOCKET_EVENTS } from "@/app/all_chats/constants";
+import { SOCKET_EVENTS, USER_ACTIVE_STATUS } from "@/app/all_chats/constants";
 import { SocketContext } from "@/components/SocketProvider";
 import { ChatContext } from "@/context/ChatContextProvider";
 import { useCallback, useContext, useEffect } from "react";
 
-export const useChat = () => {
+interface ChatType {
+  participants: string[];
+  createAt: Date;
+  isDeleted: boolean;
+  name?: string | null;
+  lastMessage?: string | null;
+  _id: string;
+  userStatus: string;
+}
+
+export const useChat = (chat: ChatType) => {
   const { socket } = useContext(SocketContext);
+  const { userActiveStatus, resetUserActiveStatus } = useContext(SocketContext);
   const { currentChat, setCurrentChat } = useContext(ChatContext);
+
+  const currentChatUserStatus = userActiveStatus?.has(chat?._id)
+    ? USER_ACTIVE_STATUS[
+        (userActiveStatus?.get(chat?._id as string)?.userStatus as number) || 0
+      ]
+    : chat?.userStatus;
 
   const handleChatClick = useCallback(
     (chatData: any) => {
@@ -34,5 +51,5 @@ export const useChat = () => {
     [currentChat?._id, setCurrentChat, socket],
   );
 
-  return { handleChatClick, currentChat };
+  return { handleChatClick, currentChat, currentChatUserStatus };
 };

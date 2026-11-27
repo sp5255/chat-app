@@ -30,10 +30,15 @@ const MessagesSection = () => {
     <>
       <div className="flex flex-col h-[inherit] gap-2 pb-1 bg-[#f9fbfc]">
         {currentChat?._id && (
-          <div className="p-4 shadow-md flex items-center gap-2">
-            <Avatar {...stringAvatar(currentChat?.name?.toUpperCase())} />
-            <p>{currentChat?.name?.toUpperCase()} </p>
-          </div>
+          <>
+            <div className="p-4 shadow-md flex items-center gap-2">
+              <Avatar {...stringAvatar(currentChat?.name?.toUpperCase())} />
+              <div>
+                <p>{currentChat?.name?.toUpperCase()} </p>
+                <p className="text-xs">{currentChat?.userStatus}</p>
+              </div>
+            </div>
+          </>
         )}
         <div
           className="overflow-y-auto max-h-[calc(100vh-36px)] h-full [scrollbar-width:none] px-4"

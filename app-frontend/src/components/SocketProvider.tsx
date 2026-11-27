@@ -1,9 +1,8 @@
 "use client";
+import { useSession } from "next-auth/react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
 
 import { SOCKET_EVENTS } from "@/app/all_chats/constants";
-import { useSession } from "next-auth/react";
-
-import { createContext, useEffect, useRef, useState } from "react";
 
 const initSocket = (token: string): WebSocket | null => {
   console.log("token in socket init :", token);
@@ -15,11 +14,25 @@ const initSocket = (token: string): WebSocket | null => {
   return socket;
 };
 
-export const SocketContext = createContext({
+type UserActiveStatusType = Map<string, { [key: string]: string | number }>;
+interface SocketContextType {
+  socket: WebSocket | null;
+  setMessageReceivedHandler: Function;
+  setSendMessageHandler: Function;
+  sendMessageHandler: Function;
+  setUserActiveStatusHandler?: Function;
+  userActiveStatus: UserActiveStatusType | null;
+  resetUserActiveStatus?: Function;
+}
+
+export const SocketContext = createContext<SocketContextType>({
   socket: null as WebSocket | null,
-  setMessageReceivedHandler: (() => {}) as Function,
-  setSendMessageHandler: (() => {}) as Function,
-  sendMessageHandler: (() => {}) as Function,
+  setMessageReceivedHandler: () => {},
+  setSendMessageHandler: () => {},
+  sendMessageHandler: () => {},
+  setUserActiveStatusHandler: () => {},
+  userActiveStatus: null,
+  resetUserActiveStatus: () => {},
 });
 
 export const SocketProvider = ({ children }: { children: any }) => {
@@ -27,6 +40,22 @@ export const SocketProvider = ({ children }: { children: any }) => {
   const [socket, setSocket] = useState<WebSocket | null>(null);
   const messageRecievedHandlerRef = useRef<Function>(() => {});
   const sendMessageHandlerRef = useRef<Function>(() => {});
+
+  // Map < converstaionId : { userId, conversationId, userStatus, ...} >
+  const [userActiveStatus, setUserActiveStatus] =
+    useState<UserActiveStatusType>(() => new Map());
+
+  const updateUserActiveStatus = useCallback(
+    (
+      prev: UserActiveStatusType,
+      payload: { [key: string]: string | number },
+    ) => {
+      const updatedMap = new Map(prev);
+      updatedMap.set(payload.conversationId as string, payload);
+      return updatedMap;
+    },
+    [],
+  );
 
   // create a socket and store in the state
   useEffect(() => {
@@ -55,23 +84,27 @@ export const SocketProvider = ({ children }: { children: any }) => {
 
     // recieve socket messages ( from server )
     socket.addEventListener("message", (event) => {
-      console.log("Message from server ", event.data);
       const { type, payload } = JSON.parse(event.data);
+      console.log({ type, payload });
 
       switch (type) {
         case SOCKET_EVENTS.CHAT_ROOM_JOINED:
+          setUserActiveStatus((prev) => updateUserActiveStatus(prev, payload));
           break;
+
         case SOCKET_EVENTS.MESSAGE_RECEIVED:
           messageRecievedHandlerRef.current?.(payload);
           break;
-        case SOCKET_EVENTS.MESSAGE_SEND:
+
+        case SOCKET_EVENTS.USER_ACTIVE:
+          setUserActiveStatus((prev) => updateUserActiveStatus(prev, payload));
+
           break;
         default:
           console.log("UNKNOWN_EVENT_TYPE", { type, payload });
       }
     });
-  }, [socket]);
-
+  }, [socket, updateUserActiveStatus]);
 
   return (
     <SocketContext.Provider
@@ -82,6 +115,7 @@ export const SocketProvider = ({ children }: { children: any }) => {
         setSendMessageHandler: (handler: Function) =>
           (sendMessageHandlerRef.current = handler),
         sendMessageHandler: sendMessageHandlerRef.current,
+        userActiveStatus,
       }}
     >
       {children}

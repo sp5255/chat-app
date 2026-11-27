@@ -8,3 +8,8 @@ export const SOCKET_EVENTS = {
   USER_ACTIVE: "user:active",
   AUTH_ERROR: "error:auth",
 };
+
+export const USER_ACTIVE_STATUS: { [key: number]: string } = {
+  0: "Offline",
+  1: "Online",
+};
