@@ -1,11 +1,62 @@
-@tailwind base;
+/* @tailwind base;
 @tailwind components;
-@tailwind utilities;
+@tailwind utilities; */
 
+@import "tailwindcss";
+
+/* Configure dark mode using a .dark class */
+@custom-variant dark (&:where(.dark, .dark *));
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+ color-scheme: light;
+ /* Brand */
+ --primary: #6366F1;
+ --primary-hover: #4F46E5;
+ --accent: #818CF8;
+ --focus: #A5B4FC;
+ /* Backgrounds */
+ --background: #F8FAFC;
+ --surface: #FFFFFF;
+ --sidebar: #F1F5F9;
+ /* Messages */
+ --message-sent: #6366F1;
+ --message-received: #E0E7FF;
+ /* Text */
+ --text-primary: #0F172A;
+ --text-secondary: #64748B;
+ /* Borders */
+ --border: #E2E8F0;
+ /* Status */
+ --success: #16A34A;
+ --error: #EF4444;
+ --warning: #F59E0B;
+ --online: #22C55E;
 }
+.dark {
+ color-scheme: dark;
+ /* Brand */
+ --primary: #6366F1;
+ --primary-hover: #4F46E5;
+ --accent: #818CF8;
+ --focus: #A5B4FC;
+ /* Backgrounds */
+ --background: #0F172A;
+ --surface: #1E293B;
+ --sidebar: #111827;
+ /* Messages */
+ --message-sent: #4F46E5;
+ --message-received: #334155;
+ /* Text */
+ --text-primary: #F8FAFC;
+ --text-secondary: #94A3B8;
+ /* Borders */
+ --border: #334155;
+ /* Status */
+ --success: #4ADE80;
+ --error: #F87171;
+ --warning: #FBBF24;
+ --online: #22C55E;
+}
+
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -15,8 +66,8 @@
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  /* color: var(--foreground);
+  background: var(--background); */
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -29,4 +80,22 @@ body {
 .scrollbar-hide {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+
+@theme inline{
+ --color-primary: var(--primary);
+ --color-primary-hover: var(--primary-hover);
+ --color-accent: var(--accent);
+ --color-focus: var(--focus);
+ --color-background: var(--background);
+ --color-surface: var(--surface);
+ --color-sidebar: var(--sidebar);
+ --color-message-sent: var(--message-sent);
+ --color-message-received: var(--message-received);
+ --color-text-primary: var(--text-primary);
+ --color-text-secondary: var(--text-secondary);
+ --color-border: var(--border);
+ --color-online: var(--online);
+
 }

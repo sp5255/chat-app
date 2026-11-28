@@ -13,7 +13,7 @@ const Chat = ({ chatData }) => {
 
   return (
     <div
-      className="flex gap-2 p-4 w-full items-center hover:bg-secondary-grey hover:cursor-pointer hover:transition-colors shadow rounded-sm"
+      className="flex gap-2 p-2.5 w-full items-center hover:bg-message-received hover:cursor-pointer hover:transition-colors rounded-lg shadow-xs"
       onClick={() => handleChatClick(chatData)}
     >
       <Badge

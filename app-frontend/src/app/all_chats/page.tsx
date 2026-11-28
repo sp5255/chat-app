@@ -23,16 +23,16 @@ const AllChats = async () => {
   return (
     <SocketProvider>
       <ChatContextProvider>
-        <div className="flex h-[100vh] gap-2 ">
-          <section className="overflow-y-auto max-h-[100vh] relative scrollbar-hide max-w-md w-full flex flex-col gap-2 pl-3 py-4 ">
+        <div className="flex h-screen">
+          <aside className="overflow-y-auto max-h-screen relative scrollbar-hide max-w-md w-full flex flex-col pl-3 py-4 bg-sidebar">
             {Array.isArray(chats) &&
               chats?.map((chat, Idx) => (
                 <Chat chatData={chat} key={chat?._id} />
               ))}
 
             <NewChatButton />
-          </section>
-          <section className=" h-[inherit] flex-1">
+          </aside>
+          <section className="h-[inherit] flex-1 bg-background">
             <Messages />
           </section>
         </div>

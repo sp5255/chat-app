@@ -3,7 +3,8 @@ import { SocketContext } from "@/components/SocketProvider";
 import { ChatContext } from "@/context/ChatContextProvider";
 import { IconButton } from "@mui/material";
 import { useActionState, useCallback, useContext } from "react";
-import { BsSendFill } from "react-icons/bs";
+import { RiSendInsLine } from "react-icons/ri";
+import { CgAttachment } from "react-icons/cg";
 
 const MessageInput = ({ user }: { user: { _id: string } }) => {
   const { currentChat } = useContext<any>(ChatContext);
@@ -22,6 +23,7 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
             content: message,
             chatId: currentChat?._id,
             senderId: user?._id,
+            createdAt: new Date().toJSON(),
           },
         }),
       );
@@ -29,6 +31,7 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
         content: message,
         chatId: currentChat?._id,
         senderId: user?._id,
+        createdAt: new Date().toJSON(),
       });
     },
     [currentChat?._id, sendMessageHandler, socket, user?._id],
@@ -40,8 +43,9 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
   );
   return (
     <form action={formAction}>
-      <div className="flex gap-2 px-4">
-        <div className="flex-1 bg-white px-4 py-2 rounded-2xl text-sm">
+      <div className="flex gap-2 px-2 py-2 bg-surface border items-center rounded-lg border-border">
+        <CgAttachment className="text-text-secondary" />
+        <div className="flex-1 bg-surface rounded-2xl text-sm">
           <input
             type="text"
             placeholder="Type a message here..."
@@ -49,12 +53,8 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
             name="message"
           />
         </div>
-        <IconButton
-          //   color="white"
-          className="!bg-[#874ff7] max-h-fit"
-          type="submit"
-        >
-          <BsSendFill className="fill-white" size={16} />
+        <IconButton className="bg-primary! max-h-fit" type="submit">
+          <RiSendInsLine className="fill-white" size={16} />
         </IconButton>
       </div>
     </form>
