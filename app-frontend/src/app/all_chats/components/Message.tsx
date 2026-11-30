@@ -35,7 +35,7 @@ const Message = ({
         </div>
         {/* bg-[linear-gradient(45deg,#7441e9,#c486ed)] */}
         <div
-          className={` flex gap-2.5 max-w-96 w-fit px-3 py-2 rounded-xl font-thin text-sm text-text-primary ${senderId === currentUser?._id ? "bg-message-sent text-white" : "bg-message-received"}`}
+          className={` flex gap-2.5 max-w-96 w-fit px-3 py-2 rounded-xl font-thin text-sm hover:bg-surface-elevated hover:text-text-secondary ${senderId === currentUser?._id ? "bg-message-sent text-message-sent-text" : "bg-message-received text-message-received-text"}`}
         >
           <span>{content}</span>
           {timestamp && (

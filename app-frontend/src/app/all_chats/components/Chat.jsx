@@ -8,12 +8,12 @@ import { stringAvatar } from "@/lib/avatarString";
 
 const Chat = ({ chatData }) => {
   const { name, lastMessage, lastMessageTimeStamp } = { ...chatData };
-  
+
   const { handleChatClick, currentChatUserStatus } = useChat(chatData);
 
   return (
     <div
-      className="flex gap-2 p-2.5 w-full items-center hover:bg-message-received hover:cursor-pointer hover:transition-colors rounded-lg shadow-xs"
+      className="flex gap-2 p-2.5 w-full items-center hover:bg-surface-hover hover:cursor-pointer hover:transition-colors rounded-lg shadow-xs"
       onClick={() => handleChatClick(chatData)}
     >
       <Badge

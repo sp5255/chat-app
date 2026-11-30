@@ -32,10 +32,10 @@ const MessagesSection = () => {
 
   return (
     <>
-      <div className="flex flex-col h-[inherit] px-2 pb-1">
+      <div className="flex flex-col h-[inherit] pb-1">
         {currentChat?._id && (
           <>
-            <div className="p-4 border-b-2 border-border flex items-center gap-2">
+            <div className="p-4 border-b-2 border-border flex items-center gap-2 bg-surface-tertiary">
               <Avatar {...stringAvatar(currentChat?.name?.toUpperCase())} />
               <div>
                 <p>{currentChat?.name?.toUpperCase()} </p>
@@ -73,8 +73,8 @@ const MessagesSection = () => {
                   );
                   return (
                     <div className="flex justify-center my-2">
-                      <p className="bg-green-500 text-white font-medium px-3 py-1 text-sm rounded-md">
-                        {format(message.timestamp, "PP")}
+                      <p className="bg-date-separator-bg text-date-separator-text font-semibold px-3 py-1 text-xs rounded-full border border-date-separator-border">
+                        {format(message.timestamp, "MMMM dd, uuuu")}
                       </p>
                     </div>
                   );
@@ -107,7 +107,7 @@ const MessagesSection = () => {
                   );
                   return (
                     <div className="flex justify-center my-2">
-                      <p className="bg-green-500 text-white font-medium px-3 py-1 text-sm rounded-md">
+                      <p className="bg-date-separator-bg text-date-separator-text font-medium px-3 py-1 text-sm rounded-md border border-date-separator-border">
                         {format(message.createdAt, "PP")}
                       </p>
                     </div>

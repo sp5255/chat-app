@@ -43,7 +43,7 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
   );
   return (
     <form action={formAction}>
-      <div className="flex gap-2 px-2 py-2 bg-surface border items-center rounded-lg border-border">
+      <div className="flex gap-2 px-2 mx-4 py-2 bg-surface border items-center rounded-lg border-border">
         <CgAttachment className="text-text-secondary" />
         <div className="flex-1 bg-surface rounded-2xl text-sm">
           <input

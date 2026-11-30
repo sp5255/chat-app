@@ -6,56 +6,105 @@
 
 /* Configure dark mode using a .dark class */
 @custom-variant dark (&:where(.dark, .dark *));
+
+
 :root {
- color-scheme: light;
- /* Brand */
- --primary: #6366F1;
- --primary-hover: #4F46E5;
- --accent: #818CF8;
- --focus: #A5B4FC;
- /* Backgrounds */
- --background: #F8FAFC;
- --surface: #FFFFFF;
- --sidebar: #F1F5F9;
- /* Messages */
- --message-sent: #6366F1;
- --message-received: #E0E7FF;
- /* Text */
- --text-primary: #0F172A;
- --text-secondary: #64748B;
- /* Borders */
- --border: #E2E8F0;
- /* Status */
- --success: #16A34A;
- --error: #EF4444;
- --warning: #F59E0B;
- --online: #22C55E;
+  color-scheme: light;
+
+  /* Brand */
+  --primary: #6366F1;
+  --primary-hover: #4F46E5;
+  --accent: #818CF8;
+  --focus: #A5B4FC;
+  --focus-ring: #C7D2FE;
+
+  /* Backgrounds & Surfaces */
+  /* we have different dark versions for same light mode colors - that's why color code might be duplicated in light version */
+  --background: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-secondary: #F1F5F9;
+  --surface-tertiary: #F1F5F9;
+  --surface-hover: #F1F5F9;
+  --surface-selected: #EEF2FF;
+  --surface-selected-hover: #E0E7FF;
+  --surface-elevated: #FFFFFF;
+  --surface-input: #F8FAFC;
+
+  /* Messages */
+  --message-sent: #6366F1;
+  --message-sent-text: #FFFFFF;
+  --message-received: #E0E7FF;
+  --message-received-text: #3730A3;
+
+  /* Text */
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  /* Borders */
+  --border: #E2E8F0;
+  --border-subtle: #F1F5F9;
+
+  /* Status */
+  --success: #16A34A;
+  --error: #EF4444;
+  --warning: #F59E0B;
+  --online: #15803D;
+
+  --date-separator-bg: #E2E8F0;
+  --date-separator-text: #475569;
+  --date-separator-border: #CBD5E1;
 }
+
 .dark {
- color-scheme: dark;
- /* Brand */
- --primary: #6366F1;
- --primary-hover: #4F46E5;
- --accent: #818CF8;
- --focus: #A5B4FC;
- /* Backgrounds */
- --background: #0F172A;
- --surface: #1E293B;
- --sidebar: #111827;
- /* Messages */
- --message-sent: #4F46E5;
- --message-received: #334155;
- /* Text */
- --text-primary: #F8FAFC;
- --text-secondary: #94A3B8;
- /* Borders */
- --border: #334155;
- /* Status */
- --success: #4ADE80;
- --error: #F87171;
- --warning: #FBBF24;
- --online: #22C55E;
+  color-scheme: dark;
+
+  /* Brand */
+  --primary: #6366F1;
+  --primary-hover: #818CF8;
+  --accent: #818CF8;
+  --focus: #A5B4FC;
+  --focus-ring: #3730A3;
+
+  /* Backgrounds & Surfaces */
+  --background: #0F172A;
+  --surface: #1E293B;
+  --surface-secondary: #111827;
+  --surface-tertiary: #334155;
+  --surface-hover: #29364A;
+  --surface-selected: #252B50;
+  --surface-selected-hover: #30385F;
+  --surface-elevated: #1E293B;
+  --surface-input: #0F172A;
+
+  /* Messages */
+  --message-sent: #4F46E5;
+  --message-sent-text: #FFFFFF;
+  --message-received: #334155;
+  --message-received-text: #F1F5F9;
+
+  /* Text */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+
+  /* Borders */
+  --border: #334155;
+  --border-subtle: #1E293B;
+
+  /* Status */
+  --success: #4ADE80;
+  --error: #F87171;
+  --warning: #FBBF24;
+  --online: #86EFAC;
+
+  --date-separator-bg: #334155;
+  --date-separator-text: #CBD5E1;
+  --date-separator-border: #475569;
 }
+
 
 
 @media (prefers-color-scheme: dark) {
@@ -83,19 +132,50 @@ body {
 }
 
 
-@theme inline{
- --color-primary: var(--primary);
- --color-primary-hover: var(--primary-hover);
- --color-accent: var(--accent);
- --color-focus: var(--focus);
- --color-background: var(--background);
- --color-surface: var(--surface);
- --color-sidebar: var(--sidebar);
- --color-message-sent: var(--message-sent);
- --color-message-received: var(--message-received);
- --color-text-primary: var(--text-primary);
- --color-text-secondary: var(--text-secondary);
- --color-border: var(--border);
- --color-online: var(--online);
 
+@theme inline {
+  /* Brand */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --color-focus-ring: var(--focus-ring);
+
+  /* Backgrounds & Surfaces */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-selected-hover: var(--surface-selected-hover);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-input: var(--surface-input);
+
+  /* Messages */
+  --color-message-sent: var(--message-sent);
+  --color-message-sent-text: var(--message-sent-text);
+  --color-message-received: var(--message-received);
+  --color-message-received-text: var(--message-received-text);
+
+  /* Text */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+
+  /* Borders */
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+
+  /* Status */
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+  --color-online: var(--online);
+
+   --color-date-separator-bg: var(--date-separator-bg);
+  --color-date-separator-text: var(--date-separator-text);
+  --color-date-separator-border: var(--date-separator-border);
 }
+
