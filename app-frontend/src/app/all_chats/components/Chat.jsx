@@ -9,11 +9,12 @@ import { stringAvatar } from "@/lib/avatarString";
 const Chat = ({ chatData }) => {
   const { name, lastMessage, lastMessageTimeStamp } = { ...chatData };
 
-  const { handleChatClick, currentChatUserStatus } = useChat(chatData);
+  const { handleChatClick, currentChatUserStatus, currentChat } =
+    useChat(chatData);
 
   return (
     <div
-      className="flex gap-2 p-2.5 w-full items-center hover:bg-surface-hover hover:cursor-pointer hover:transition-colors rounded-lg shadow-xs"
+      className={`flex gap-2 p-2.5 w-full items-center hover:bg-surface-hover hover:cursor-pointer hover:transition-colors rounded-lg ${currentChat?._id === chatData?._id ? "bg-surface-selected hover:bg-surface-selected-hover" : ""}`}
       onClick={() => handleChatClick(chatData)}
     >
       <Badge
