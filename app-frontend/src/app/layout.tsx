@@ -9,6 +9,7 @@ import StoreProvider from "@/StoreProvider";
 import { ReactNode } from "react";
 import { NextAuthProvider } from "@/components/NextAuthProvider";
 import Toast from "@/components/Toast";
+import TopNav from "@/components/auth/TopNav";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,8 +41,8 @@ export default async function RootLayout({
             <NextAuthProvider>
               <UpdateAuthToRedux />
               <Toast />
-              <Sidenav />
-              <div className="ml-13.25 bg-background">{children}</div>
+              <TopNav />
+              <div className="bg-background">{children}</div>
             </NextAuthProvider>
           </StoreProvider>
         </AppRouterCacheProvider>
