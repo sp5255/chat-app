@@ -30,7 +30,7 @@ const SignUpForm = () => {
           variant={state.error ? "error" : "info"}
         />
       )}
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center h-[calc(100vh-65px)]">
         <div className="w-full max-w-md p-8 space-y-6 rounded-xl shadow-lg bg-surface">
           <h2 className="text-4xl font-extrabold text-center text-text-primary">
             Chatify
@@ -94,7 +94,7 @@ const SignUpForm = () => {
               type="submit"
               className="w-full px-4 py-3 text-lg font-medium text-white bg-primary hover:bg-primary-hover rounded-lg focus:outline-none focus:ring-4 focus:ring-focus"
             >
-              {isPending ? "Signing Up..." : "Sign Un"}
+              {isPending ? "Signing Up..." : "Sign Up"}
             </button>
           </form>
           <p className="text-sm text-center text-gray-500">

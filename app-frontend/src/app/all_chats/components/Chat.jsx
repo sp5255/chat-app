@@ -1,16 +1,18 @@
 "use client";
-import { Avatar, Badge, Fab, Modal, Paper, Typography } from "@mui/material";
+import { Avatar, Badge, Fab, Modal, Typography } from "@mui/material";
 import { useState } from "react";
 import { LuMessageSquarePlus } from "react-icons/lu";
 
 import { useChat } from "@/hooks/useChat";
-import { stringAvatar } from "@/lib/avatarString";
+import { stringToColor } from "@/lib/avatarString";
 
 const Chat = ({ chatData }) => {
   const { name, lastMessage, lastMessageTimeStamp } = { ...chatData };
 
   const { handleChatClick, currentChatUserStatus, currentChat } =
     useChat(chatData);
+
+  const [firstName, lastName] = name?.split(" ") || [];
 
   return (
     <div
@@ -26,7 +28,16 @@ const Chat = ({ chatData }) => {
         }}
         invisible={currentChatUserStatus !== "Online"}
       >
-        <Avatar {...stringAvatar(name?.toUpperCase())} />
+        <Avatar
+          sx={{
+            background: stringToColor(name?.toUpperCase()),
+            height: 35,
+            width: 35,
+          }}
+        >
+          {(firstName?.[0]?.toUpperCase() || "") +
+            (lastName?.[0]?.toUpperCase() || "")}
+        </Avatar>
       </Badge>
       <div className="flex-1">
         <div className="flex justify-between gap-1">

@@ -1,15 +1,14 @@
 "use client";
 import { useSelector } from "react-redux";
+import { Avatar } from "@mui/material";
+import { format } from "date-fns";
+import { Fragment, useRef } from "react";
 
 import Message from "@/app/all_chats/components/Message";
 import MessageInput from "@/app/all_chats/components/MessageInput";
 import { useMessages } from "@/hooks/useMessages";
+import { stringToColor } from "@/lib/avatarString";
 import { getUser } from "@/lib/features/auth/authSlice";
-import { Avatar } from "@mui/material";
-import { stringAvatar } from "@/lib/avatarString";
-import { Fragment, useRef } from "react";
-import { format } from "date-fns";
-
 const MessagesSection = () => {
   const user = useSelector(getUser);
   const { messages, receivedMessages, currentChat, messagesContainerRef } =
@@ -35,8 +34,16 @@ const MessagesSection = () => {
       <div className="flex flex-col h-[inherit] pb-1">
         {currentChat?._id && (
           <>
-            <div className="p-4 border-b-2 border-border flex items-center gap-2 bg-surface-tertiary">
-              <Avatar {...stringAvatar(currentChat?.name?.toUpperCase())} />
+            <div className="p-2 border-b-2 border-border flex items-center gap-2 bg-surface-tertiary">
+              <Avatar
+                sx={{
+                  background: stringToColor(currentChat?.name?.toUpperCase()),
+                  height: 35,
+                  width: 35,
+                }}
+              >
+                {currentChat?.name?.[0]?.toUpperCase()}
+              </Avatar>
               <div>
                 <p>{currentChat?.name?.toUpperCase()} </p>
                 <p className="text-xs">
