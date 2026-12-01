@@ -57,11 +57,11 @@ const MessagesSection = () => {
           </>
         )}
         <div
-          className="overflow-y-auto h-full max-h-[calc(100%-130px)] scrollbar-none px-4 pt-2 pb-5"
+          className={`overflow-y-auto scrollbar-none px-4 flex-1 pt-2 pb-5 ${messages?.length <= 0 && "flex items-center justify-center"}`}
           ref={messagesContainerRef}
         >
           {messages?.length <= 0 && (
-            <div className="flex flex-col items-center justify-center h-[inherit]">
+            <div className="flex flex-col items-center justify-center">
               <p> No messages! </p>
               <p> Start conversation...</p>
             </div>
