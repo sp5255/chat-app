@@ -1,9 +1,9 @@
+import { SocketProvider } from "@/components/SocketProvider";
 import Toast from "@/components/Toast";
 import ChatContextProvider from "@/context/ChatContextProvider";
 import { fetchUtil } from "@/lib/fetch-utility";
-import Chat, { NewChatButton } from "./components/Chat";
+import Chat from "./components/Chat";
 import Messages from "./components/MessagesSection";
-import { SocketProvider } from "@/components/SocketProvider";
 
 const getAllConversations = async () => {
   const data = await fetchUtil("http://localhost:5500/conversation/all");
@@ -29,8 +29,6 @@ const AllChats = async () => {
               chats?.map((chat, Idx) => (
                 <Chat chatData={chat} key={chat?._id} />
               ))}
-
-            <NewChatButton />
           </aside>
           <section className="h-[inherit] flex-1 bg-background">
             <Messages />

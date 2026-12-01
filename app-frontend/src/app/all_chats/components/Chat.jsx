@@ -1,7 +1,5 @@
 "use client";
-import { Avatar, Badge, Fab, Modal, Typography } from "@mui/material";
-import { useState } from "react";
-import { LuMessageSquarePlus } from "react-icons/lu";
+import { Avatar, Badge, Typography } from "@mui/material";
 
 import { useChat } from "@/hooks/useChat";
 import { stringToColor } from "@/lib/avatarString";
@@ -61,46 +59,3 @@ const Chat = ({ chatData }) => {
 };
 
 export default Chat;
-
-const NewParticipatnModal = ({ open, handleClose }) => {
-  return (
-    <>
-      <Modal
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-      >
-        <div>
-          <Typography id="modal-modal-title" variant="h6" component="h2">
-            Text in a modal
-          </Typography>
-          <Typography id="modal-modal-description" sx={{ mt: 2 }}>
-            Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
-          </Typography>
-        </div>
-      </Modal>
-    </>
-  );
-};
-
-export const NewChatButton = () => {
-  const [openParticipantsModal, setParticipantsModal] = useState(false);
-
-  return (
-    <>
-      <NewParticipatnModal
-        open={openParticipantsModal}
-        handleClose={() => setParticipantsModal(false)}
-      />
-      <Fab
-        color="secondary"
-        aria-label="add"
-        sx={{ position: "absolute", bottom: 32, right: 32 }}
-        onClick={() => setParticipantsModal(true)}
-      >
-        <LuMessageSquarePlus size={26} />
-      </Fab>
-    </>
-  );
-};
