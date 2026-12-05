@@ -12,11 +12,11 @@ export const getUser = async ({
   isLogIn?: boolean;
 }) => {
   if (isLogIn) return User.findOne({ email });
-  return User.findOne({ email }).select("-password");
+  return await User.findOne({ email }).select("-password");
 };
 
 export const getUserById = async ({ id }: { id: string }) => {
-  return User.findById({ _id: id }).select("-password");
+  return await User.findById({ _id: id }).select("-password");
 };
 
 export const addUser = async ({
@@ -30,4 +30,19 @@ export const addUser = async ({
 }) => {
   const newUser = new User({ name, email, password });
   await newUser.save();
+};
+
+export const getUserByName = async ({
+  name,
+  excludeUser,
+}: {
+  name: string;
+  excludeUser?: string;
+}) => {
+  if (excludeUser)
+    return await User.find({
+      name: new RegExp(name, "i"),
+      _id: { $ne: excludeUser },
+    }).select("-password");
+  return await User.find({ name: new RegExp(name, "i") }).select("-password");
 };

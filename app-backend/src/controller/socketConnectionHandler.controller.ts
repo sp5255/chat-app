@@ -135,6 +135,7 @@ const socketMessageHandler = async ({
           conversationId: currentClientSocket.activeChatId,
           message: payload.content,
           senderId: payload.senderId,
+          timeStamp: payload.createAt,
         });
 
       break;

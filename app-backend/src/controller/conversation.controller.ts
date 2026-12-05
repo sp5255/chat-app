@@ -68,6 +68,7 @@ export const createConversation: RequestHandler = async (req: any, res) => {
     const { user } = req;
     const { participants, name }: { participants: string[]; name: string } =
       req.body || {};
+    // participants.push(user._id);
     if (!participants.includes(user._id.toString()))
       return res.status(400).json({
         errors: {
@@ -87,7 +88,7 @@ export const createConversation: RequestHandler = async (req: any, res) => {
 
     // TODO: conversationName depends on the which user is loggedIn and seeing the chats -- Done -> moved to function getConversationName
     // This will be dynamic so shouldn't store in database just find out at the run time and send to the user at request time only
-    // Need to change the current logic 
+    // Need to change the current logic
 
     const conversations = await getConversationByParticipants({
       participants,

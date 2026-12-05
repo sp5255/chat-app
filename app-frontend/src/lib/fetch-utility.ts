@@ -11,13 +11,13 @@ export const fetchUtil = async (
     if (typeof window !== "undefined") {
       const { getSession } = await import("next-auth/react");
       const session: any = await getSession();
-      console.log("client session : ", session);
+      // console.log("client session : ", session);
       token = session?.backendAccessToken;
     } else {
       // when used in server components
       const { getServerSession } = await import("next-auth");
       const session: any = await getServerSession(authOptions);
-      console.log("server session : ", session);
+      // console.log("server session : ", session);
       token = session?.backendAccessToken;
     }
 

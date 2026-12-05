@@ -1,5 +1,4 @@
 import {
-  getCurrentUserProfile,
   getUser,
   userSignIn,
   userSignUp,
@@ -10,10 +9,7 @@ import { Router } from "express";
 
 const router = Router();
 
-router.get("/profile", verifyToken, getCurrentUserProfile);
 router.post("/sign-in", validateUserData, userSignIn);
 router.post("/sign-up", validateUserData, userSignUp);
-// router.get("/:email", getUserByEmail);
-router.get("/", verifyToken, getUser);
 
 export default router;

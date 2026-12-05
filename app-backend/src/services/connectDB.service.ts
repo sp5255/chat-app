@@ -2,7 +2,7 @@ import mongoose, { connect } from "mongoose";
 
 const makeDBConnection = async () => {
   const dbUrl =
-    "mongodb+srv://user1:yRkWr0JAoQXP@cluster0.oyewr.mongodb.net/chatAppDb?retryWrites=true&w=majority&appName=Cluster0";
+    "mongodb://localhost:27017/CHAT_APP_DB?retryWrites=true&w=majority&appName=Cluster0";
   try {
     await connect(dbUrl);
     console.log("connected to db");

@@ -15,6 +15,8 @@ import helloWorldRoute from "@/routes/hello-world.route";
 import messagesRoute from "@/routes/message.route";
 import makeDBConnection from "@/services/connectDB.service";
 
+import userRoutes from "@/routes/users.route";
+
 // const bcrypt = require("bcrypt");
 
 const PORT = 5500;
@@ -41,13 +43,15 @@ app.use(logger);
 // app.use(cors)
 
 app.use("/hello", helloWorldRoute);
-app.use("/user", userAuthRoutes);
+app.use("/auth", userAuthRoutes);
 app.use(verifyToken);
 
 appHttpServer.on("upgrade", (req, socket, head) => {
   // console.log("request upgrade : ", req.url);
   serverUpgradeListener(wss, req, socket, head);
 });
+
+app.use("/user", userRoutes);
 
 // attach activeSocketUsers to req, to access it in the converastion controller.
 app.use(
