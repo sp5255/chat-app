@@ -112,21 +112,4 @@ const getUser = async (req: Request, res: Response) => {
   res.status(400).json({ message: "Invalid query" });
 };
 
-//TODO: error handler/ handle failure cases
-const getCurrentUserProfile = async (req: any, res: Response) => {
-  // console.log("user id:", req.user);
-
-  // TODO: // 1. Define your User structure, 2. Extend the standard Request , example => interface AuthenticatedRequest extends Request
-  const { _id: id } = req.user;
-  const user = await getUserByIdService({ id });
-  res.status(200).json(user);
-};
-
-export {
-  userSignIn,
-  userSignUp,
-  validateUserData,
-  getUserByEmail,
-  getUser,
-  getCurrentUserProfile,
-};
+export { userSignIn, userSignUp, validateUserData, getUserByEmail, getUser };

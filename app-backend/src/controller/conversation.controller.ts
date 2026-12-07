@@ -57,7 +57,7 @@ export const getAllConversationsByUser: RequestHandler = async (
       }),
     );
 
-    res.json(conversationsWithName).status(200);
+    res.json(conversationsWithName.toReversed()).status(200);
   } catch (e) {
     res.json({}).status(500);
   }
@@ -87,18 +87,27 @@ export const createConversation: RequestHandler = async (req: any, res) => {
 
     // TODO: conversationName depends on the which user is loggedIn and seeing the chats -- Done -> moved to function getConversationName
     // This will be dynamic so shouldn't store in database just find out at the run time and send to the user at request time only
-    // Need to change the current logic 
+    // Need to change the current logic
 
     const conversations = await getConversationByParticipants({
       participants,
     });
 
     if (conversations?.length <= 0) {
-      await createConversationService({ participants });
-      handleSuccessResponse(
-        { message: "Conversation created successfully", code: 201 },
-        res,
-      );
+      const conversation = await createConversationService({ participants });
+
+      const conversationName = await getConversationName({
+        participants: conversation.participants,
+        user: req.user,
+      });
+
+      res.status(201).json({
+        data: {
+          ...conversation.toJSON(),
+          name: conversationName,
+        },
+        message: "Conversation created successfully",
+      });
       return;
     }
     // throw new Error("custom err");

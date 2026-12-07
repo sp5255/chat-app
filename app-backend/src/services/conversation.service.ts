@@ -42,7 +42,7 @@ export const createConversation = async ({
     lastMessage,
   });
 
-  await conversation.save();
+  return await conversation.save();
 };
 
 export const getConversationById = async ({
