@@ -37,7 +37,7 @@ export const authOptions: NextAuthOptions = {
         const { email, password, name, isSignUp } = credentials;
         // console.log("credentials : ", credentials, !!isSignUp);
 
-        const url = JSON.parse(isSignUp) ? "user/sign-up" : "user/sign-in";
+        const url = JSON.parse(isSignUp) ? "auth/sign-up" : "auth/sign-in";
         const dataToSend: dataToSendInterface = { email, password };
         if (isSignUp) dataToSend.name = name;
 
