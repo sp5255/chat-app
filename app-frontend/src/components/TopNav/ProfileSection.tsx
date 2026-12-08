@@ -10,7 +10,7 @@ import { FiLogOut } from "react-icons/fi";
 import { IoNotificationsOutline, IoSettingsOutline } from "react-icons/io5";
 
 import { stringToColor } from "@/lib/avatarString";
-import { getUser } from "@/lib/features/auth/authSlice";
+import { getUser } from "@/slices/features/auth/authSlice";
 import { signOut } from "next-auth/react";
 import { useSelector } from "react-redux";
 

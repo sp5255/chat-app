@@ -1,21 +1,38 @@
 "use client";
 
-import { getChatList } from "@/lib/features/chats/chatSlice";
-import { ReactElement } from "react";
-import { useSelector } from "react-redux";
+import {
+  ChatType,
+  getChatList,
+  setChatList,
+} from "@/slices/features/chats/chatSlice";
+import { ReactElement, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Chat from "./Chat";
 
-const ChatListWrapper = ({ children }: { children: ReactElement }) => {
-  const chats = useSelector(getChatList);
+const ChatList = ({
+  chats,
+}: {
+  children?: ReactElement;
+  chats: ChatType[];
+}) => {
+  const dispatch = useDispatch();
+  const chatList = useSelector(getChatList);
+
+  useEffect(() => {
+    if (chats.length <= 0) return;
+    dispatch(setChatList(chats.toReversed()));
+
+    return () => {
+      dispatch(setChatList([]));
+    };
+  }, [chats, dispatch]);
+
   return (
     <>
-      {Array.isArray(chats) &&
-        chats
-          ?.toReversed()
-          ?.map(({ data }, Idx) => <Chat chatData={data} key={data?._id} />)}
-      {children}
+      {Array.isArray(chatList) &&
+        chatList?.map((chat) => <Chat chatData={chat} key={chat?._id} />)}
     </>
   );
 };
 
-export default ChatListWrapper;
+export default ChatList;

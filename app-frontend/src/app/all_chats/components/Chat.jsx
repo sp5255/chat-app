@@ -4,10 +4,10 @@ import { Avatar, Badge, Typography } from "@mui/material";
 import { useChat } from "@/hooks/useChat";
 import { stringToColor } from "@/lib/avatarString";
 
-const Chat = ({ chatData }) => {
+const Chat = ({ chatData } ) => {
   const { name, lastMessage, lastMessageTimeStamp } = { ...chatData };
 
-  const { handleChatClick, currentChatUserStatus, currentChat } =
+  const { handleChatClick, currentChat } =
     useChat(chatData);
 
   const [firstName, lastName] = name?.split(" ") || [];
@@ -24,11 +24,11 @@ const Chat = ({ chatData }) => {
         anchorOrigin={{
           vertical: "bottom",
         }}
-        invisible={currentChatUserStatus !== "Online"}
+        invisible={chatData?.userStatus !== "Online"}
       >
         <Avatar
           sx={{
-            background: stringToColor(name?.toUpperCase()),
+            background: stringToColor(name?.toUpperCase() || ""),
             height: 35,
             width: 35,
           }}
@@ -39,7 +39,7 @@ const Chat = ({ chatData }) => {
       </Badge>
       <div className="flex-1">
         <div className="flex justify-between gap-1">
-          <Typography variant="subtitle2" className="uppercase">
+          <Typography variant="subtitle2" className="capitalize">
             {name}
           </Typography>
           <Typography variant="caption">{lastMessageTimeStamp}</Typography>

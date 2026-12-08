@@ -1,13 +1,14 @@
 import { SOCKET_EVENTS } from "@/app/all_chats/constants";
 import { SocketContext } from "@/components/SocketProvider";
-import { ChatContext } from "@/context/ChatContextProvider";
+import { getCurrentChat } from "@/slices/features/chats/chatSlice";
 import { IconButton } from "@mui/material";
 import { useActionState, useCallback, useContext } from "react";
-import { RiSendInsLine } from "react-icons/ri";
 import { CgAttachment } from "react-icons/cg";
+import { RiSendInsLine } from "react-icons/ri";
+import { useSelector } from "react-redux";
 
 const MessageInput = ({ user }: { user: { _id: string } }) => {
-  const { currentChat } = useContext<any>(ChatContext);
+  const currentChat = useSelector(getCurrentChat);
   const { socket, sendMessageHandler } = useContext<any>(SocketContext);
 
   const handleSendMessage = useCallback(

@@ -1,10 +1,9 @@
-import { SOCKET_EVENTS } from "@/app/all_chats/constants";
 import { SocketContext } from "@/components/SocketProvider";
-import { disconnectSocket } from "@/config/socket";
-import { ChatContext } from "@/context/ChatContextProvider";
 import { fetchUtil } from "@/lib/fetch-utility";
+import { getCurrentChat } from "@/slices/features/chats/chatSlice";
 import { useSession } from "next-auth/react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 
 const getChatMessages = async (conversationId: string) => {
   const data = await fetchUtil(
@@ -19,7 +18,7 @@ export const useMessages = () => {
 
   const { setMessageReceivedHandler, setSendMessageHandler } =
     useContext<any>(SocketContext);
-  const { currentChat } = useContext<any>(ChatContext);
+  const currentChat = useSelector(getCurrentChat);
 
   const [messages, setMessages] = useState<any[]>([]);
   const [receivedMessages, setReceivedMessages] = useState<any[]>([]);

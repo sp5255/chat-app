@@ -1,7 +1,7 @@
 "use client";
 import { stringToColor } from "@/lib/avatarString";
-import { getUser } from "@/lib/features/auth/authSlice";
-import { addChats } from "@/lib/features/chats/chatSlice";
+import { getUser } from "@/slices/features/auth/authSlice";
+
 import { fetchUtil } from "@/lib/fetch-utility";
 import {
   Avatar,
@@ -16,6 +16,7 @@ import {
 import { Fragment, useEffect, useRef, useState } from "react";
 import { IoSearch } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
+import { addChat } from "@/slices/features/chats/chatSlice";
 
 const Search = ({ wrapperClassName }: { wrapperClassName: string }) => {
   const user = useSelector(getUser);
@@ -32,7 +33,8 @@ const Search = ({ wrapperClassName }: { wrapperClassName: string }) => {
       method: "POST",
     });
 
-    dispatch(addChats(data));
+    dispatch(addChat(data.data));
+    setUsers([]);
   };
 
   useEffect(() => {

@@ -8,7 +8,7 @@ import Message from "@/app/all_chats/components/Message";
 import MessageInput from "@/app/all_chats/components/MessageInput";
 import { useMessages } from "@/hooks/useMessages";
 import { stringToColor } from "@/lib/avatarString";
-import { getUser } from "@/lib/features/auth/authSlice";
+import { getUser } from "@/slices/features/auth/authSlice";
 const MessagesSection = () => {
   const user = useSelector(getUser);
   const { messages, receivedMessages, currentChat, messagesContainerRef } =
@@ -57,10 +57,10 @@ const MessagesSection = () => {
           </>
         )}
         <div
-          className={`overflow-y-auto scrollbar-none px-4 flex-1 pt-2 pb-5 ${messages?.length <= 0 && "flex items-center justify-center"}`}
+          className={`overflow-y-auto scrollbar-none px-4 flex-1 pt-2 pb-5 ${messages?.length <= 0 && receivedMessages.length <= 0 && "flex items-center justify-center"}`}
           ref={messagesContainerRef}
         >
-          {messages?.length <= 0 && (
+          {messages?.length <= 0 && receivedMessages.length <= 0 && (
             <div className="flex flex-col items-center justify-center">
               <p> No messages! </p>
               <p> Start conversation...</p>
