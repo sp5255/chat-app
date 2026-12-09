@@ -56,6 +56,8 @@ const SignUpForm = () => {
                 placeholder="Enter your name"
                 className="w-full px-4 py-3 mt-2 text-text-primary  bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-focus"
                 required
+                pattern=".*\S+.*" 
+
               />
             </div>
             <div>

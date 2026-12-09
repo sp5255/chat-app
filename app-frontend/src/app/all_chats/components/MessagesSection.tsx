@@ -46,7 +46,9 @@ const MessagesSection = () => {
               </Avatar>
               <div>
                 <p>{currentChat?.name?.toUpperCase()} </p>
-                <p className="text-xs">
+                <p
+                  className={`text-xs font-semibold ${currentChat?.userStatus === "Online" ? "text-online " : ""}`}
+                >
                   {currentChat?.userStatus === "Online" && (
                     <span className="h-1.5 w-1.5 inline-block align-middle mr-1 bg-online rounded-full" />
                   )}

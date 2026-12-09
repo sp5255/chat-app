@@ -59,6 +59,7 @@ const Search = ({ wrapperClassName }: { wrapperClassName: string }) => {
     })();
   }, [searchQuery]);
 
+  if (!user.name) return <></>;
   return (
     <div
       className={`bg-surface-tertiary h-fit flex items-center gap-2 py-2 px-3 max-w-2xl flex-1 rounded-lg relative ${wrapperClassName}`}
