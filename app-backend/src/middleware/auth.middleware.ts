@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { sharedToken } from "@/constants/sharedTokenMap.js";
 import { getUser } from "../services/user.service.js";
 
-const SECRET_KEY = "secret-key";
+const SECRET_KEY = process.env.JWT_SECRET!;
 
 export const verifyToken: RequestHandler = async (req, res, next) => {
   const token = req.header("Authorization");
