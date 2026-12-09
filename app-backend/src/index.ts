@@ -35,7 +35,6 @@ const logger: RequestHandler = (req, _, next) => {
   next();
 };
 
-makeDBConnection();
 app.use(cors());
 app.use(express.json());
 app.use(logger);
@@ -74,7 +73,10 @@ wss.on("connection", (ws: any, req) => {
   webSocketConnectionHandler(ws, req, activeSocketUsers);
 });
 
-appHttpServer.listen(PORT, () => console.log(`listening at ${PORT}`));
+makeDBConnection().then(() => {
+  appHttpServer.listen(PORT, () => console.log(`listening at ${PORT}`));
+});
+
 appHttpServer.on("close", () => {
   wss.close(() => {
     console.log("web socket connection closed");

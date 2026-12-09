@@ -2,7 +2,7 @@ import { log } from "console";
 import type { IncomingMessage } from "http";
 import { Types } from "mongoose";
 import type Stream from "stream";
-import type { Server } from "ws";
+import type { Server, WebSocket } from "ws";
 
 import { SOCKET_EVENTS } from "@/constants/socketEvents";
 import { decodeJwtToken } from "@/middleware/auth.middleware";
@@ -177,24 +177,36 @@ export const webSocketConnectionHandler = (
   req: IncomingMessage,
   activeUsers: Map<string, WebSocket>,
 ) => {
+  // close the old socket connection since we're storing only 1 instance ws per user,
+  // so if there are multiple socket connection opened, close the old ones
+  if (activeUsers.has(ws.user?.id)) {
+    console.log("NEW SOCKET CONN...");
+    const storedWS = activeUsers.get(ws.user.id) as WebSocket;
+    if (storedWS !== ws) storedWS.close(1000, "Replaced by new connection");
+  }
+
   ws.on("error", console.error);
   ws.on("close", (code: Number, reason: Buffer) => {
-    // delete user from active user tracking when socket closed
-    console.log("SOCKET_DISCONNECTED...", code, reason);
-    activeUsers.delete(ws.user.id);
-    // emit event for offline status
-    ws.emit(
-      "message",
-      JSON.stringify({
-        type: SOCKET_EVENTS.USER_ACTIVE,
-        payload: { userStatus: 0 },
-      }),
-    );
+    console.log("SOCKET_DISCONNECTED...", code, reason.toString("utf8"));
+
+    // delete user from active user tracking when working/newely created socket closed
+    if (activeUsers.get(ws.user.id) === ws) {
+      activeUsers.delete(ws.user.id);
+
+      // emit event for offline status
+      ws.emit(
+        "message",
+        JSON.stringify({
+          type: SOCKET_EVENTS.USER_ACTIVE,
+          payload: { userStatus: 0 },
+        }),
+      );
+    }
   });
 
   // get user from current websocket client and add it to the active user map
-  // to keep track of ws client of particular user.
-  if (ws.user?.id && !activeUsers.has(ws.user?.id)) {
+  // to keep track of ws client of particular user. - update the newly open socket connection for that user
+  if (ws.user?.id) {
     activeUsers.set(ws.user.id, ws);
   }
   console.log("SOCKET_CONNECTED...");
