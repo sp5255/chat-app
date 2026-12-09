@@ -11,7 +11,6 @@ const SignUpForm = () => {
   const [state, formAction, isPending] = useActionState(handleSubmitForm, null);
   const dispatch = useDispatch();
   const router = useRouter();
-  console.log("state : ", state);
 
   useEffect(() => {
     if (state?.isAuthenticated && !isPending) {

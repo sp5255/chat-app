@@ -8,7 +8,6 @@ import { setChatActiveStatus } from "@/slices/features/chats/chatSlice";
 import { useDispatch } from "react-redux";
 
 const initSocket = (token: string): WebSocket | null => {
-  console.log("token in socket init :", token);
   if (!token) return null;
 
   const socket = new WebSocket(

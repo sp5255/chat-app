@@ -1,3 +1,4 @@
+import { BASE_URL } from "@/const";
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
@@ -35,20 +36,18 @@ export const authOptions: NextAuthOptions = {
         // const url = isSignUp ? "user/sign-up" : "user/sign-in";
 
         const { email, password, name, isSignUp } = credentials;
-        // console.log("credentials : ", credentials, !!isSignUp);
 
         const url = JSON.parse(isSignUp) ? "auth/sign-up" : "auth/sign-in";
         const dataToSend: dataToSendInterface = { email, password };
         if (isSignUp) dataToSend.name = name;
 
-        // const NODE_BASE_URL = "http://localhost:5500";
-        const res = await fetch(`${process.env.NEXT_PUBLIC_NODE_URL}/${url}`, {
+        const res = await fetch(`${BASE_URL}/${url}`, {
           method: "POST",
           body: JSON.stringify(dataToSend),
           headers: { "Content-Type": "application/json" },
         });
         const data = await res.json();
-        console.log("user response : ", data);
+
         // If no error and we have data data, return it
         if (res.ok && data) {
           return data;

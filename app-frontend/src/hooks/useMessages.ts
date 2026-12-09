@@ -26,12 +26,10 @@ export const useMessages = () => {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   const SendMessageEventHandler = useCallback((message: any) => {
-    console.log("received msg : ", message);
     setReceivedMessages((prev) => [...prev, message]);
   }, []);
 
   const receiveMessageEventHandler = useCallback((data: any) => {
-    console.log("roomMessage:receive ...", data);
     if (!data) return;
     setReceivedMessages((prev) => [...prev, data]);
   }, []);

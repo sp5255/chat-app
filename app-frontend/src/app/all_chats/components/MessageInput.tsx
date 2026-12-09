@@ -13,7 +13,6 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
 
   const handleSendMessage = useCallback(
     (_, actionPayload: FormData) => {
-      console.log("handle send message : ", actionPayload);
       const formData = actionPayload;
       const message: string = formData.get("message") as string;
       if (message?.length <= 0) return;

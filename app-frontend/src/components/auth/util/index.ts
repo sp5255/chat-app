@@ -20,7 +20,6 @@ export const handleSubmitForm = async (prevState, actionPayload) => {
       isSignUp,
       redirect: false,
     });
-    console.log("response : ", res);
     if (!res) throw new Error("No response recieved");
     if (!res.ok && res.error)
       return { isAuthenticated: false, error: res.error };
