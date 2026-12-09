@@ -3,7 +3,7 @@ import { useSession } from "next-auth/react";
 import { createContext, useEffect, useRef, useState } from "react";
 
 import { SOCKET_EVENTS } from "@/app/all_chats/constants";
-import { USER_ACTIVE_STATUS } from "@/const";
+import { BASE_URL, USER_ACTIVE_STATUS } from "@/const";
 import { setChatActiveStatus } from "@/slices/features/chats/chatSlice";
 import { useDispatch } from "react-redux";
 
@@ -12,7 +12,7 @@ const initSocket = (token: string): WebSocket | null => {
   if (!token) return null;
 
   const socket = new WebSocket(
-    `${process.env.NEXT_PUBLIC_NODE_URL}?token=${encodeURIComponent(token)}` as string,
+    `${BASE_URL}?token=${encodeURIComponent(token)}` as string,
   );
   return socket;
 };

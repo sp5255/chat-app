@@ -28,7 +28,7 @@ const Search = ({ wrapperClassName }: { wrapperClassName: string }) => {
   const dispatch = useDispatch();
 
   const handlePeopleClick = async (id: any) => {
-    const data = await fetchUtil("http://localhost:5500/conversation/new", {
+    const data = await fetchUtil("/conversation/new", {
       body: JSON.stringify({ participants: [id, user?._id] }),
       method: "POST",
     });
@@ -47,7 +47,7 @@ const Search = ({ wrapperClassName }: { wrapperClassName: string }) => {
         if (timer?.current) clearTimeout(timer?.current);
         timer.current = setTimeout(async () => {
           const data = await fetchUtil(
-            `${process.env.NEXT_PUBLIC_NODE_URL}/user?name=${encodeURIComponent(searchQuery)}`,
+            `/user?name=${encodeURIComponent(searchQuery)}`,
             { method: "GET" },
           );
 

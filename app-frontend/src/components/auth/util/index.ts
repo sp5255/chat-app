@@ -36,6 +36,6 @@ export const handleSubmitForm = async (prevState, actionPayload) => {
 };
 
 export const getUserProfile = async () => {
-  const data = await fetchUtil("http://localhost:5500/user/profile");
+  const data = await fetchUtil("/user/profile");
   return data;
 };

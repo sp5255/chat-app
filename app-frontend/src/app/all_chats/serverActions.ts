@@ -13,7 +13,7 @@ export const getChatMessages = async (conversationId: string) => {
 };
 
 export const getUserById = async (userId: string, token: string) => {
-  const data = await fetchUtil("http://localhost:5500/user?id=" + userId);
+  const data = await fetchUtil("/user?id=" + userId);
 
   console.log("get user : ", data);
   return data;

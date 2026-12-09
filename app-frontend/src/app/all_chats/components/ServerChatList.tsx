@@ -3,7 +3,7 @@ import Toast from "@/components/Toast";
 import { fetchUtil } from "@/lib/fetch-utility";
 
 const getAllConversations = async () => {
-  const data = await fetchUtil("http://localhost:5500/conversation/all");
+  const data = await fetchUtil("/conversation/all");
 
   if (data.error) {
     return { ...data, error: data.error };
