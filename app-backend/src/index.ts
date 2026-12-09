@@ -1,5 +1,5 @@
 import cors from "cors";
-import express, { type RequestHandler } from "express";
+import express, { type Request, type RequestHandler } from "express";
 import "module-alias/register";
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
@@ -13,8 +13,8 @@ import userAuthRoutes from "@/routes/auth.route";
 import conversationRoute from "@/routes/conversation.route";
 import helloWorldRoute from "@/routes/hello-world.route";
 import messagesRoute from "@/routes/message.route";
-import makeDBConnection from "@/services/connectDB.service";
 import userRoutes from "@/routes/users.route";
+import makeDBConnection from "@/services/connectDB.service";
 
 // const bcrypt = require("bcrypt");
 
@@ -67,9 +67,7 @@ app.use(
 
 app.use("/messages", messagesRoute);
 
-// TODO: identify users connected to the room and send messages to the specific user only.
-// can we store userId or some Id to the ws client and can use that for the above.
-wss.on("connection", (ws: any, req) => {
+wss.on("connection", (ws: any, req: Request) => {
   webSocketConnectionHandler(ws, req, activeSocketUsers);
 });
 
@@ -83,9 +81,3 @@ appHttpServer.on("close", () => {
   });
   console.log("Server has emitted the close event.");
 });
-
-// if (server) {
-//   console.log("start : ", server);
-// } else {
-//   console.log("stop : ", server);
-// }
