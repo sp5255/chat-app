@@ -11,12 +11,15 @@ import {
   handleFieldError,
 } from "../utils/handleResponse.js";
 import { sharedToken } from "@/constants/sharedTokenMap.js";
-const SECRET_KEY = process.env.JWT_SECRET;
 
 const createJwtToken = (user: any) => {
-  return jwt.sign({ email: user.email, id: user._id }, SECRET_KEY!, {
-    expiresIn: 60 * 60,
-  });
+  return jwt.sign(
+    { email: user.email, id: user._id },
+    process.env.JWT_SECRET!,
+    {
+      expiresIn: 60 * 60,
+    },
+  );
 };
 
 const userSignIn = async (req: Request, res: Response) => {

@@ -15,10 +15,11 @@ import helloWorldRoute from "@/routes/hello-world.route";
 import messagesRoute from "@/routes/message.route";
 import userRoutes from "@/routes/users.route";
 import makeDBConnection from "@/services/connectDB.service";
+import "dotenv/config";
 
 // const bcrypt = require("bcrypt");
 
-const PORT = 5500;
+const PORT = process.env.PORT || 5500;
 const app = express();
 const activeSocketUsers = new Map<string, WebSocket>();
 
@@ -71,9 +72,14 @@ wss.on("connection", (ws: any, req: Request) => {
   webSocketConnectionHandler(ws, req, activeSocketUsers);
 });
 
-makeDBConnection().then(() => {
-  appHttpServer.listen(PORT, () => console.log(`listening at ${PORT}`));
-});
+makeDBConnection()
+  .then(() => {
+    console.log("Connected to MongoDB");
+    appHttpServer.listen(PORT, () => console.log(`listening at ${PORT}`));
+  })
+  .catch((e) => {
+    console.log("Error while connecting to MongoDB : ", e);
+  });
 
 appHttpServer.on("close", () => {
   wss.close(() => {
