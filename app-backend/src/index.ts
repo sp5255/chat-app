@@ -1,6 +1,5 @@
 import cors from "cors";
 import express, { type Request, type RequestHandler } from "express";
-import "module-alias/register";
 import { createServer } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 
