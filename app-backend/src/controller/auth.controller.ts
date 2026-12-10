@@ -94,11 +94,18 @@ const userSignUp = async (req: Request, res: Response) => {
 
 const getUserByEmail = async (req: Request, res: Response) => {
   const { email } = req.params;
-  const user = await getUserByEmailService({ email });
-  res.json(user).status(200);
+  if (email) {
+    const user = await getUserByEmailService({ email });
+    res.json(user).status(200);
+    return;
+  }
+  res.status(400).json({ error: "Email is required" });
 };
 
-const getUser = async (req: Request, res: Response) => {
+const getUser = async (
+  req: Request<{}, {}, {}, { id?: string; email: string }>,
+  res: Response,
+) => {
   const { id, email } = req.query || {};
 
   if (id) {

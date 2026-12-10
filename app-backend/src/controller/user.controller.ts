@@ -5,12 +5,9 @@ interface UserQuery {
   name?: string; // Mark optional since users might omit it from the URL
 }
 
-export const getUserByNameController = async (
-  req: Request<{}, {}, {}, UserQuery>,
-  res: Response,
-) => {
+export const getUserByNameController = async (req: any, res: Response) => {
   try {
-    const { name } = req.query;
+    const { name } = req.query as UserQuery;
     ifblock: if (name) {
       // const user = await getUserByName({ name });
       const user = await getUserByName({ name, excludeUser: req.user?._id });

@@ -2,7 +2,7 @@ import cors from "cors";
 import express, { type Request, type RequestHandler } from "express";
 import "module-alias/register";
 import { createServer } from "node:http";
-import { WebSocketServer } from "ws";
+import { WebSocketServer, WebSocket } from "ws";
 
 import {
   serverUpgradeListener,

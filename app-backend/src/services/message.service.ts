@@ -9,7 +9,7 @@ export const createMessage = async ({
   conversationId: string;
   message: string;
   senderId: string;
-  timeStamp: any;
+  timeStamp?: any;
 }) => {
   const messageToBeSaved = new Message({
     conversationId,
