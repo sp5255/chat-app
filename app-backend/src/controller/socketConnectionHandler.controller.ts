@@ -21,9 +21,8 @@ export const serverUpgradeListener = (
   try {
     const url = new URL(
       req.url as string,
-      process.env.ENV === "development"
-        ? "http://"
-        : "https://" + req.headers.host,
+      (process.env.ENV === "development" ? "http://" : "https://") +
+        req.headers.host,
     );
 
     const token = url.searchParams.get("token") as string;
