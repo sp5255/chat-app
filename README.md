@@ -47,7 +47,7 @@ chat-app/
 
 ## Requirements
 
-- Node.js 20.18 or newer
+- Node.js 26 or newer
 - npm
 - MongoDB, either local or hosted
 
