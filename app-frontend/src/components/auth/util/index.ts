@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 
 const NODE_BASE_URL = "http://localhost:5500";
 
-export const handleSubmitForm = async (prevState, actionPayload) => {
+export const handleSubmitForm = async (prevState: any, actionPayload: any) => {
   const { isSignUp, formData } = actionPayload;
 
   try {

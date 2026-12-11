@@ -12,7 +12,7 @@ const MessageInput = ({ user }: { user: { _id: string } }) => {
   const { socket, sendMessageHandler } = useContext<any>(SocketContext);
 
   const handleSendMessage = useCallback(
-    (_, actionPayload: FormData) => {
+    (_: any, actionPayload: FormData) => {
       const formData = actionPayload;
       const message: string = formData.get("message") as string;
       if (message?.length <= 0) return;
