@@ -1,4 +1,5 @@
 import { authOptions } from "@/config/nextAuthConfigOptions";
+import { BASE_URL } from "@/const";
 
 export const fetchUtil = async (
   url: Request | string,
@@ -11,17 +12,23 @@ export const fetchUtil = async (
     if (typeof window !== "undefined") {
       const { getSession } = await import("next-auth/react");
       const session: any = await getSession();
-      console.log("client session : ", session);
       token = session?.backendAccessToken;
     } else {
       // when used in server components
       const { getServerSession } = await import("next-auth");
       const session: any = await getServerSession(authOptions);
-      console.log("server session : ", session);
       token = session?.backendAccessToken;
     }
 
-    const response = await fetch(url, {
+    let finalUrl: string = "";
+    try {
+      const newUrl = new URL(url as string);
+      if (newUrl.origin && newUrl.origin) finalUrl = url as string;
+    } catch (e) {
+      finalUrl = `${BASE_URL}${url}`;
+    }
+
+    const response = await fetch(finalUrl, {
       method,
       body,
       headers: {

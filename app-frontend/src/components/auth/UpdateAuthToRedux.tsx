@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { addUser, getUser } from "@/lib/features/auth/authSlice";
+import { addUser, getUser } from "@/slices/features/auth/authSlice";
 import { getUserProfile } from "@/components/auth/util";
 import { useSession } from "next-auth/react";
 
@@ -11,7 +11,6 @@ const UpdateAuthToRedux = () => {
   const dispatch = useDispatch();
   const user = useSelector(getUser);
   const session = useSession();
-  console.log("updating...", session);
 
   // useEffect(() => {
   //   (async () => {

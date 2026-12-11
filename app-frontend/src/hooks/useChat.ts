@@ -1,41 +1,37 @@
-import { SOCKET_EVENTS } from "@/app/all_chats/constants";
 import { SocketContext } from "@/components/SocketProvider";
-import { ChatContext } from "@/context/ChatContextProvider";
-import { useCallback, useContext, useEffect } from "react";
+import { AppDispatch } from "@/lib/store";
+import {
+  getCurrentChat,
+  switchAndUpdateChat,
+} from "@/slices/features/chats/chatSlice";
+import { useCallback, useContext } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-export const useChat = () => {
+interface ChatType {
+  participants: string[];
+  createAt: Date;
+  isDeleted: boolean;
+  name?: string | null;
+  lastMessage?: string | null;
+  _id: string;
+  userStatus: string;
+}
+
+export const useChat = (chat: ChatType) => {
   const { socket } = useContext(SocketContext);
-  const { currentChat, setCurrentChat } = useContext(ChatContext);
+  const currentChat = useSelector(getCurrentChat);
+  const dispatch = useDispatch<AppDispatch>();
 
   const handleChatClick = useCallback(
     (chatData: any) => {
-      console.log("handle chat click : ", socket);
       // TODO: Show toast message here
       if (!socket) return {};
-      setCurrentChat((prevChat: any) => {
-        if (prevChat?._id) socket.emit(SOCKET_EVENTS.CHAT_ROOM_LEFT, prevChat);
+      if (chatData?._id === currentChat?._id) return; // return if clicking same chat/conversation again & again
 
-        socket.emit(SOCKET_EVENTS.CHAT_ROOM_JOINED, chatData);
-        return chatData;
-      });
+      dispatch(switchAndUpdateChat(chatData, socket));
     },
-    [setCurrentChat, socket],
+    [currentChat?._id, dispatch, socket],
   );
-
-  useEffect(() => {
-    if (!socket) return;
-    socket.on(SOCKET_EVENTS.CHAT_ROOM_JOINED, (data: any) => {
-      console.log("chat joined : ", data);
-    });
-    socket.on(SOCKET_EVENTS.CHAT_ROOM_LEFT, (data: any) => {
-      console.log("chat left...", data);
-    });
-
-    return () => {
-      socket.off(SOCKET_EVENTS.CHAT_ROOM_JOINED);
-      socket.off(SOCKET_EVENTS.CHAT_ROOM_LEFT);
-    };
-  }, [socket]);
 
   return { handleChatClick, currentChat };
 };

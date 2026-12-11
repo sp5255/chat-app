@@ -1,22 +1,26 @@
 import cors from "cors";
-import express, { type RequestHandler } from "express";
-import "module-alias/register";
+import express, { type Request, type RequestHandler } from "express";
 import { createServer } from "node:http";
-import { Server, type DefaultEventsMap } from "socket.io";
+import { WebSocketServer, WebSocket } from "ws";
 
-import { socketConnectionHandler } from "@/controller/socketConnectionHandler.controller";
+import {
+  serverUpgradeListener,
+  webSocketConnectionHandler,
+} from "@/controller/socketConnectionHandler.controller";
 import { verifyToken } from "@/middleware/auth.middleware";
-import { verifySocketToken } from "@/middleware/socketMiddleware";
 import userAuthRoutes from "@/routes/auth.route";
 import conversationRoute from "@/routes/conversation.route";
 import helloWorldRoute from "@/routes/hello-world.route";
 import messagesRoute from "@/routes/message.route";
+import userRoutes from "@/routes/users.route";
 import makeDBConnection from "@/services/connectDB.service";
+import "dotenv/config";
 
 // const bcrypt = require("bcrypt");
 
-const PORT = 5500;
+const PORT = process.env.PORT || 5500;
 const app = express();
+const activeSocketUsers = new Map<string, WebSocket>();
 
 interface User {
   id: string;
@@ -24,46 +28,61 @@ interface User {
 }
 
 const appHttpServer = createServer(app);
+const wss = new WebSocketServer({ noServer: true });
 
 const logger: RequestHandler = (req, _, next) => {
   console.log(req.method, req.path);
   next();
 };
 
-makeDBConnection();
 app.use(cors());
 app.use(express.json());
 app.use(logger);
 // app.use(cors)
 
 app.use("/hello", helloWorldRoute);
-app.use("/user", userAuthRoutes);
+app.use("/auth", userAuthRoutes);
 app.use(verifyToken);
 
-const io = new Server<
-  DefaultEventsMap,
-  DefaultEventsMap,
-  DefaultEventsMap,
-  { user: User }
->(appHttpServer, {
-  cors: {
-    origin: ["http://localhost:3000"],
-  },
-
-  /* options */
+appHttpServer.on("upgrade", (req, socket, head) => {
+  // console.log("request upgrade : ", req.url);
+  serverUpgradeListener(wss, req, socket, head);
 });
 
-io.use(verifySocketToken);
+app.use("/user", userRoutes);
 
-io.on("connection", (socket) => socketConnectionHandler(socket, io));
+// attach activeSocketUsers to req, to access it in the converastion controller.
+app.use(
+  "/conversation",
+  (req: any, res, next) => {
+    try {
+      req.activeSocketUsers = activeSocketUsers;
+      next();
+    } catch (e) {
+      res.json({}).status(500);
+    }
+  },
+  conversationRoute,
+);
 
-app.use("/conversation", conversationRoute);
 app.use("/messages", messagesRoute);
 
-appHttpServer.listen(PORT, () => console.log(`listening at ${PORT}`));
+wss.on("connection", (ws: any, req: Request) => {
+  webSocketConnectionHandler(ws, req, activeSocketUsers);
+});
 
-// if (server) {
-//   console.log("start : ", server);
-// } else {
-//   console.log("stop : ", server);
-// }
+makeDBConnection()
+  .then(() => {
+    console.log("Connected to MongoDB");
+    appHttpServer.listen(PORT, () => console.log(`listening at ${PORT}`));
+  })
+  .catch((e) => {
+    console.log("Error while connecting to MongoDB : ", e);
+  });
+
+appHttpServer.on("close", () => {
+  wss.close(() => {
+    console.log("web socket connection closed");
+  });
+  console.log("Server has emitted the close event.");
+});
