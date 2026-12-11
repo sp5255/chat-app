@@ -11,12 +11,15 @@ import {
   handleFieldError,
 } from "../utils/handleResponse.js";
 import { sharedToken } from "@/constants/sharedTokenMap.js";
-const SECRET_KEY = "secret-key";
 
 const createJwtToken = (user: any) => {
-  return jwt.sign({ email: user.email, id: user._id }, SECRET_KEY, {
-    expiresIn: 60 * 60,
-  });
+  return jwt.sign(
+    { email: user.email, id: user._id },
+    process.env.JWT_SECRET!,
+    {
+      expiresIn: 60 * 60,
+    },
+  );
 };
 
 const userSignIn = async (req: Request, res: Response) => {
@@ -91,11 +94,18 @@ const userSignUp = async (req: Request, res: Response) => {
 
 const getUserByEmail = async (req: Request, res: Response) => {
   const { email } = req.params;
-  const user = await getUserByEmailService({ email });
-  res.json(user).status(200);
+  if (email) {
+    const user = await getUserByEmailService({ email });
+    res.json(user).status(200);
+    return;
+  }
+  res.status(400).json({ error: "Email is required" });
 };
 
-const getUser = async (req: Request, res: Response) => {
+const getUser = async (
+  req: Request<{}, {}, {}, { id?: string; email: string }>,
+  res: Response,
+) => {
   const { id, email } = req.query || {};
 
   if (id) {
@@ -112,21 +122,4 @@ const getUser = async (req: Request, res: Response) => {
   res.status(400).json({ message: "Invalid query" });
 };
 
-//TODO: error handler/ handle failure cases
-const getCurrentUserProfile = async (req: any, res: Response) => {
-  // console.log("user id:", req.user);
-
-  // TODO: // 1. Define your User structure, 2. Extend the standard Request , example => interface AuthenticatedRequest extends Request
-  const { _id: id } = req.user;
-  const user = await getUserByIdService({ id });
-  res.status(200).json(user);
-};
-
-export {
-  userSignIn,
-  userSignUp,
-  validateUserData,
-  getUserByEmail,
-  getUser,
-  getCurrentUserProfile,
-};
+export { userSignIn, userSignUp, validateUserData, getUserByEmail, getUser };

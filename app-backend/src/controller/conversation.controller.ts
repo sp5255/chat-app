@@ -8,6 +8,7 @@ import {
 } from "../services/conversation.service.js";
 import { getUserById } from "../services/user.service.js";
 import { handleSuccessResponse } from "../utils/handleResponse.js";
+import { USER_SOCKET_CONNECTION_STATUS } from "@/constants/socketEvents.js";
 
 const getConversationName = async ({ participants, user }: any) => {
   const SAMPLE_CHAT = "SAMPLE_CHAT";
@@ -27,24 +28,39 @@ export const getAllConversationsByUser: RequestHandler = async (
   req: any,
   res,
 ) => {
-  const allConversation = await getConversationByUser({
-    participants: [req.user._id],
-  });
+  try {
+    const allConversation = await getConversationByUser({
+      participants: [req.user._id],
+    });
 
-  const conversationsWithName = await Promise.all(
-    allConversation.map(async (conversation: any) => {
-      const conversationName = await getConversationName({
-        participants: conversation.participants,
-        user: req.user,
-      });
-      return {
-        ...conversation.toJSON(),
-        name: conversationName,
-      };
-    }),
-  );
+    const conversationsWithName = await Promise.all(
+      allConversation.map(async (conversation: any) => {
+        const conversationName = await getConversationName({
+          participants: conversation.participants,
+          user: req.user,
+        });
 
-  res.json(conversationsWithName).status(200);
+        const participantUser = conversation.participants.find(
+          (userId: string) => userId.toString() !== req.user._id.toString(),
+        );
+        const participantUserStatus = req.activeSocketUsers.has(
+          participantUser.toString(),
+        )
+          ? USER_SOCKET_CONNECTION_STATUS.ONLINE
+          : USER_SOCKET_CONNECTION_STATUS.OFFLINE;
+
+        return {
+          ...conversation.toJSON(),
+          name: conversationName,
+          userStatus: participantUserStatus,
+        };
+      }),
+    );
+
+    res.json(conversationsWithName.toReversed()).status(200);
+  } catch (e) {
+    res.json({}).status(500);
+  }
 };
 
 export const createConversation: RequestHandler = async (req: any, res) => {
@@ -71,18 +87,27 @@ export const createConversation: RequestHandler = async (req: any, res) => {
 
     // TODO: conversationName depends on the which user is loggedIn and seeing the chats -- Done -> moved to function getConversationName
     // This will be dynamic so shouldn't store in database just find out at the run time and send to the user at request time only
-    // Need to change the current logic 
+    // Need to change the current logic
 
     const conversations = await getConversationByParticipants({
       participants,
     });
 
     if (conversations?.length <= 0) {
-      await createConversationService({ participants });
-      handleSuccessResponse(
-        { message: "Conversation created successfully", code: 201 },
-        res,
-      );
+      const conversation = await createConversationService({ participants });
+
+      const conversationName = await getConversationName({
+        participants: conversation.participants,
+        user: req.user,
+      });
+
+      res.status(201).json({
+        data: {
+          ...conversation.toJSON(),
+          name: conversationName,
+        },
+        message: "Conversation created successfully",
+      });
       return;
     }
     // throw new Error("custom err");

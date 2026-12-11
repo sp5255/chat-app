@@ -1,18 +1,18 @@
-import Toast from "@/components/Toast";
-import ChatContextProvider from "@/context/ChatContextProvider";
-import { fetchUtil } from "@/lib/fetch-utility";
-import Chat, { NewChatButton } from "./components/Chat";
-import Messages from "./components/MessagesSection";
+import ChatList from "@/app/all_chats/components/ChatListWrapper";
 import { SocketProvider } from "@/components/SocketProvider";
+import Toast from "@/components/Toast";
+import { fetchUtil } from "@/lib/fetch-utility";
+import Messages from "./components/MessagesSection";
 
 const getAllConversations = async () => {
-  const data = await fetchUtil("http://localhost:5500/conversation/all");
+  const data = await fetchUtil("/conversation/all");
 
   if (data.error) {
     return { ...data, error: data.error };
   }
   return { response: data };
 };
+
 const AllChats = async () => {
   const { response: chats, error } = await getAllConversations();
 
@@ -22,21 +22,14 @@ const AllChats = async () => {
 
   return (
     <SocketProvider>
-      <ChatContextProvider>
-        <div className="flex h-[100vh] ">
-          <section className="overflow-y-auto max-h-[100vh] relative  scrollbar-hide max-w-md w-full flex flex-col gap-2 px-8 py-4 ">
-            {Array.isArray(chats) &&
-              chats?.map((chat, Idx) => (
-                <Chat chatData={chat} key={chat?._id} />
-              ))}
-
-            <NewChatButton />
-          </section>
-          <section className=" h-[inherit] flex-1">
-            <Messages />
-          </section>
-        </div>
-      </ChatContextProvider>
+      <div className="flex h-[calc(100vh-65px)]">
+        <aside className="overflow-y-auto max-h-screen relative scrollbar-hide max-w-md w-full flex flex-col gap-0.5 px-2 py-0.5 bg-surface">
+          <ChatList chats={chats} />
+        </aside>
+        <section className="h-[inherit] flex-1 bg-background">
+          <Messages />
+        </section>
+      </div>
     </SocketProvider>
   );
 };

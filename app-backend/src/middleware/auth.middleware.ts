@@ -4,8 +4,6 @@ import jwt from "jsonwebtoken";
 import { sharedToken } from "@/constants/sharedTokenMap.js";
 import { getUser } from "../services/user.service.js";
 
-const SECRET_KEY = "secret-key";
-
 export const verifyToken: RequestHandler = async (req, res, next) => {
   const token = req.header("Authorization");
 
@@ -15,7 +13,7 @@ export const verifyToken: RequestHandler = async (req, res, next) => {
   }
 
   try {
-    const decoded: any = jwt.verify(token, SECRET_KEY);
+    const decoded: any = jwt.verify(token, process.env.JWT_SECRET!);
     if (!sharedToken.has(decoded.id)) sharedToken.set(decoded.id, token);
     const { _id, ...userData }: any = await getUser({ email: decoded.email });
     (req as any).user = userData._doc;
@@ -28,10 +26,9 @@ export const verifyToken: RequestHandler = async (req, res, next) => {
   }
 };
 
-export const verifyJwtToken = (token: string) => {
-
+export const decodeJwtToken = (token: string) => {
   try {
-    const decoded: any = jwt.verify(token, SECRET_KEY);
+    const decoded: any = jwt.verify(token, process.env.JWT_SECRET!);
     return decoded;
   } catch (e: any) {
     let message = "Invalid credentials";

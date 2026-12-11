@@ -1,10 +1,9 @@
-import { SOCKET_EVENTS } from "@/app/all_chats/constants";
 import { SocketContext } from "@/components/SocketProvider";
-import { disconnectSocket } from "@/config/socket";
-import { ChatContext } from "@/context/ChatContextProvider";
 import { fetchUtil } from "@/lib/fetch-utility";
+import { getCurrentChat } from "@/slices/features/chats/chatSlice";
 import { useSession } from "next-auth/react";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
 
 const getChatMessages = async (conversationId: string) => {
   const data = await fetchUtil(
@@ -17,26 +16,22 @@ const getChatMessages = async (conversationId: string) => {
 export const useMessages = () => {
   const { data: sessionData }: { data: any } = useSession();
 
-  const { socket } = useContext<any>(SocketContext);
-  const { currentChat } = useContext<any>(ChatContext);
+  const { setMessageReceivedHandler, setSendMessageHandler } =
+    useContext<any>(SocketContext);
+  const currentChat = useSelector(getCurrentChat);
 
   const [messages, setMessages] = useState<any[]>([]);
   const [receivedMessages, setReceivedMessages] = useState<any[]>([]);
 
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  const messageSentEventHandler = useCallback((message: any) => {
-    console.log("received msg : ", message);
+  const SendMessageEventHandler = useCallback((message: any) => {
     setReceivedMessages((prev) => [...prev, message]);
   }, []);
 
   const receiveMessageEventHandler = useCallback((data: any) => {
-    console.log("roomMessage:receive ...", data);
+    if (!data) return;
     setReceivedMessages((prev) => [...prev, data]);
-    messagesContainerRef.current?.scrollTo({
-      top: messagesContainerRef.current.scrollHeight,
-      behavior: "smooth",
-    });
   }, []);
 
   const authErrorHandler = useCallback((msg: any) => {
@@ -57,25 +52,23 @@ export const useMessages = () => {
     })();
   }, [currentChat?._id, sessionData?.backendAccessToken]);
 
+  // auto scroll to newer messages, when opening the chat or when having chat
   useEffect(() => {
-    if (!sessionData?.backendAccessToken || !socket) return () => {};
+    if (messages.length > 0 || receivedMessages.length > 0)
+      messagesContainerRef.current?.scrollTo({
+        top: messagesContainerRef.current.scrollHeight * 60,
+        behavior: "smooth",
+      });
+  }, [messages.length, receivedMessages.length]);
 
-    console.log("is connected : ", socket.active, socket.connected);
-
-    socket.on(SOCKET_EVENTS.MESSAGE_SENT, messageSentEventHandler);
-    socket.on(SOCKET_EVENTS.MESSAGE_RECEIVED, receiveMessageEventHandler);
-    socket.on("error:auth", authErrorHandler);
-
-    return () => {
-      console.log("unmounting messages...");
-      disconnectSocket(socket);
-    };
+  useEffect(() => {
+    setMessageReceivedHandler(receiveMessageEventHandler);
+    setSendMessageHandler(SendMessageEventHandler);
   }, [
-    authErrorHandler,
-    messageSentEventHandler,
+    SendMessageEventHandler,
     receiveMessageEventHandler,
-    sessionData,
-    socket,
+    setMessageReceivedHandler,
+    setSendMessageHandler,
   ]);
 
   return {
