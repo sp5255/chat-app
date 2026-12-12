@@ -6,9 +6,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 const getChatMessages = async (conversationId: string) => {
-  const data = await fetchUtil(
-    "http://localhost:5500/messages/" + conversationId,
-  );
+  const data = await fetchUtil("/messages/" + conversationId);
 
   return data;
 };
