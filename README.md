@@ -1,4 +1,4 @@
-# Chat App
+# Connect – Real-Time Chat Application
 
 A full-stack real-time chat application built with Next.js and Express.
 
